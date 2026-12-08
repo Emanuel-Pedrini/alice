@@ -8,7 +8,7 @@
 #include "Headers/Lexer.h"
 #include "Headers/ForwardInclude.h"
 
-extern __AliceDictionary* __GlobaStringToAlTypelDictionary;
+extern AliceDictionary* GlobaStringToAlTypelDictionary;
 typedef enum
 {
     AlType_i8 = -1,
@@ -30,38 +30,38 @@ typedef enum
     AlType_Userdata = 1024,
     AlType_Null = 2048
 } AliceTypeKind;
-#define __NumericType(T) (T <= AlType_f64)
-#define __ExternConstantType(T) extern __AliceType Global##T;
-__ExternConstantType(i8)
-__ExternConstantType(i16)
-__ExternConstantType(i32)
-__ExternConstantType(i64)
-__ExternConstantType(i128)
-__ExternConstantType(u8)
-__ExternConstantType(u16)
-__ExternConstantType(u32)
-__ExternConstantType(u64)
-__ExternConstantType(u128)
-__ExternConstantType(f32)
-__ExternConstantType(f64)
-__ExternConstantType(Boolean)
-__ExternConstantType(Char)
-__ExternConstantType(Null)
+#define NumericType(T) (T <= AlType_f64)
+#define ExternConstantType(T) extern AliceType Global##T;
+ExternConstantType(i8)
+ExternConstantType(i16)
+ExternConstantType(i32)
+ExternConstantType(i64)
+ExternConstantType(i128)
+ExternConstantType(u8)
+ExternConstantType(u16)
+ExternConstantType(u32)
+ExternConstantType(u64)
+ExternConstantType(u128)
+ExternConstantType(f32)
+ExternConstantType(f64)
+ExternConstantType(Boolean)
+ExternConstantType(Char)
+ExternConstantType(Null)
 
 struct Struct__AliceTypePointerInformation
 {
-    __AliceType* ElementType;
+    AliceType* ElementType;
 };
 
 struct Struct__AliceTypeComplexInformation
 {
-    __AliceVector* Fields;
-    __AliceVector* Methods;
+    AliceVector* Fields;
+    AliceVector* Methods;
 };
 
 struct Struct__AliceTypeGenericInformation
 {
-    __AliceType* ElementType;
+    AliceType* ElementType;
     Bool SizeExpressed;
     Expression* SizeExpression;
 };
@@ -75,23 +75,23 @@ struct Struct__AliceTypeNumericInformation
 
 union Union__AliceTypeInformation
 {
-    __AliceTypeComplexInformation Complex;
-    __AliceTypeGenericInformation Generic;
-    __AliceTypePointerInformation Pointer;
-    __AliceTypeNumericInformation Numeric;
+    AliceTypeComplexInformation Complex;
+    AliceTypeGenericInformation Generic;
+    AliceTypePointerInformation Pointer;
+    AliceTypeNumericInformation Numeric;
 };
 
 struct Struct__AliceType
 {
     CString Literal;
     AliceTypeKind Kind;
-    __AliceTypeInformation Information;
+    AliceTypeInformation Information;
 };
 
-__AliceType* __NewAliceType(CString __Literal, AliceTypeKind __Kind, __AliceType* __InternType);
-__AliceString* ConversionToString__AliceType(__AliceType* __AlType);
-__AliceType*__NativeAlTypeFromString(__AliceString* __Key, Bool __Override);
-Bool __CompareAliceType(__AliceType* Type, __AliceType* OtherType);
-Bool __IsBooleanOperator(AliceTokenType Type);
-AliceCastingType __CastingType(__AliceType* FromType, __AliceType* ToType);
+AliceType* NewAliceType(CString Literal, AliceTypeKind Kind, AliceType* InternType);
+AliceString* ConversionToString__AliceType(AliceType* AlType);
+AliceType*NativeAlTypeFromString(AliceString* Key, Bool Override);
+Bool CompareAliceType(AliceType* Type, AliceType* OtherType);
+Bool IsBooleanOperator(AliceTokenType Type);
+AliceCastingType CastingType(AliceType* FromType, AliceType* ToType);
 #endif

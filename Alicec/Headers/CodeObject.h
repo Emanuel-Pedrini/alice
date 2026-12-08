@@ -12,8 +12,8 @@ typedef struct {
 } AliceCodeObject;
 
 struct Struct__AliceManagementObject {
-    __AliceVector* CodeObjects;
-    __AliceString* SourceCode;
+    AliceVector* CodeObjects;
+    AliceString* SourceCode;
 };
 
 void IncludeManagementObject(AliceManagementObject* Girl, AliceCodeObject* CodeObject);

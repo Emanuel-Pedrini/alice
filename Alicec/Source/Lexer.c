@@ -8,8 +8,8 @@
 
 IndentationHandler* NewIndentationHandler()
 {
-    IndentationHandler* IndHandler = __AlAllocate(sizeof(IndentationHandler));
-    __AliceStack* V = __NewAlStack(sizeof(Usize));
+    IndentationHandler* IndHandler = AlAllocate(sizeof(IndentationHandler));
+    AliceStack* V = NewAlStack(sizeof(Usize));
     IndHandler -> IndentationHistory = V;
     IndHandler -> ActualIndentation = 0;
     IndHandler -> LastIndentation = 0;
@@ -43,7 +43,7 @@ AliceToken* NewAliceToken(
     char* Literal
 ) 
 {
-    AliceToken* Buffer = __AlAllocate(sizeof(AliceToken));
+    AliceToken* Buffer = AlAllocate(sizeof(AliceToken));
     Buffer -> Type = Type;
     Buffer -> Start = Start;
     Buffer -> Length = Length;
@@ -51,12 +51,12 @@ AliceToken* NewAliceToken(
     return Buffer;
 }
 
-__AliceString* ConversionToString__AliceToken(AliceToken* InQ)
+AliceString* ConversionToString__AliceToken(AliceToken* InQ)
 {
-    __AliceString* S =  __AlStringFrom("");
-    if (InQ -> Type == ALICETK_EXPLICITCAST || InQ -> Type == ALICETK_COWARDCAST) __AppendAlString(S, "Cast<");
-    __AppendAlString(S, __AlStringFrom(InQ -> Literal) -> Chars);
-    if (InQ -> Type == ALICETK_EXPLICITCAST || InQ -> Type == ALICETK_COWARDCAST) __AppendAlString(S, ">");
+    AliceString* S =  AlStringFrom("");
+    if (InQ -> Type == ALICETK_EXPLICITCAST || InQ -> Type == ALICETK_COWARDCAST) AppendAlString(S, "Cast<");
+    AppendAlString(S, AlStringFrom(InQ -> Literal) -> Chars);
+    if (InQ -> Type == ALICETK_EXPLICITCAST || InQ -> Type == ALICETK_COWARDCAST) AppendAlString(S, ">");
     return S;
 }
 
@@ -98,7 +98,7 @@ void HandleLineAliceState(LexerState* AliceState)
     
     AliceState -> Line++;
     Next(AliceState, 1);
-    Usize* IndentationCount = __AlAllocate(sizeof(Usize));
+    Usize* IndentationCount = AlAllocate(sizeof(Usize));
     *IndentationCount = CountIndentationAliceState(AliceState);
     AliceState -> IndHandler -> LastIndentation = AliceState -> IndHandler -> ActualIndentation;
     AliceState -> IndHandler -> ActualIndentation = *IndentationCount;
@@ -110,18 +110,18 @@ void HandleLineAliceState(LexerState* AliceState)
         switch (IndentationChange)
         {
         case 1:
-            T = NewAliceToken(ALICETK_INDENT, 0, 0, "<__INDENT__>");
-            __PushAlStack(AliceState -> IndHandler -> IndentationHistory, IndentationCount);
-            __PushAlVector(AliceState -> Tokens, T);
+            T = NewAliceToken(ALICETK_INDENT, 0, 0, "<INDENT__>");
+            PushAlStack(AliceState -> IndHandler -> IndentationHistory, IndentationCount);
+            PushAlVector(AliceState -> Tokens, T);
             break;
         case -1:
             Dsize DedentCounter = AliceState -> IndHandler -> IndentationHistory -> Elements -> VSize;
-            while ((*(Usize*)__LookAlStack(AliceState -> IndHandler -> IndentationHistory)) > (*IndentationCount) && DedentCounter > 0)
+            while ((*(Usize*)LookAlStack(AliceState -> IndHandler -> IndentationHistory)) > (*IndentationCount) && DedentCounter > 0)
             {
                 DedentCounter--;
-                __PopAlStack(AliceState -> IndHandler -> IndentationHistory);
-                T = NewAliceToken(ALICETK_DEDENT, 0, 0, "<__DEDENT__>");
-                __PushAlVector(AliceState -> Tokens, T);
+                PopAlStack(AliceState -> IndHandler -> IndentationHistory);
+                T = NewAliceToken(ALICETK_DEDENT, 0, 0, "<DEDENT__>");
+                PushAlVector(AliceState -> Tokens, T);
             }
             break;
         default:
@@ -164,7 +164,7 @@ void HandleNonStandardAliceState(LexerState* AliceState) {
             if (AliceState -> Depth == 0)
             {
                 AliceToken* T = NewAliceToken(ALICETK_NEWLINE, 0, 0, "");
-                __PushAlVector(AliceState -> Tokens, T);
+                PushAlVector(AliceState -> Tokens, T);
             }
             HandleLineAliceState(AliceState);
             continue;
@@ -440,12 +440,12 @@ AliceToken* ReadIdentifier(LexerState* AliceState)
     {
         case '!': 
         {
-            if (Offset < 0) {__PopAlVector(AliceState -> Tokens); return NewAliceToken(ALICETK_EXPLICITCAST, Start, Length, Word);}
+            if (Offset < 0) {PopAlVector(AliceState -> Tokens); return NewAliceToken(ALICETK_EXPLICITCAST, Start, Length, Word);}
             return NewAliceToken(ALICETK_EXPLICITCAST, Start, Length + 1, Word);
         }
         case '?': 
         {
-            if (Offset < 0) {__PopAlVector(AliceState -> Tokens); return NewAliceToken(ALICETK_COWARDCAST, Start, Length, Word);}
+            if (Offset < 0) {PopAlVector(AliceState -> Tokens); return NewAliceToken(ALICETK_COWARDCAST, Start, Length, Word);}
             return NewAliceToken(ALICETK_COWARDCAST, Start, Length + 1, Word);
         }
         default: return NewAliceToken(Type, Start, Length, Word);
@@ -467,7 +467,7 @@ AliceToken* ReadString(LexerState* AliceState)
         Length++;
     }
     char* Word =  Substring(AliceState -> Code -> Chars, Start, (Start + Length));
-    __AliceString* S = __AlStringFrom("");
+    AliceString* S = AlStringFrom("");
     for (int i = 0;Word[i] != '\0';i++)
     {
         if (Word[i] == '\\')
@@ -475,17 +475,17 @@ AliceToken* ReadString(LexerState* AliceState)
             char Next = Word[i + 1];
             switch (Next)
             {
-                case 'n':__AddCharAlString(S, '\n');i++;continue;
-                case 't':__AddCharAlString(S, '\t');i++;continue;
-                case '\"':__AddCharAlString(S, '\"');i++;continue;
-                case 'a':__AddCharAlString(S, '\a');i++;continue;
-                case 'b':__AddCharAlString(S, '\b');i++;continue;
-                case '\'':__AddCharAlString(S, '\'');i++;continue;
+                case 'n':AddCharAlString(S, '\n');i++;continue;
+                case 't':AddCharAlString(S, '\t');i++;continue;
+                case '\"':AddCharAlString(S, '\"');i++;continue;
+                case 'a':AddCharAlString(S, '\a');i++;continue;
+                case 'b':AddCharAlString(S, '\b');i++;continue;
+                case '\'':AddCharAlString(S, '\'');i++;continue;
                 default:
                     continue;
             }
         }
-        __AddCharAlString(S, Word[i]);
+        AddCharAlString(S, Word[i]);
     }
 
     Next(AliceState, 1);
@@ -535,9 +535,9 @@ AliceToken* ReadArchiveMarker(LexerState* AliceState)
     return NewAliceToken(ALICETK_ARCHIVE, Start, Length, Word);
 }
 
-__AliceVector* AliceLexerTokenize(AliceManagementObjectRef ManagementObject) 
+AliceVector* AliceLexerTokenize(AliceManagementObjectRef ManagementObject) 
 {
-	__AliceVector* Tokens = __NewAlVector(sizeof(AliceToken));
+	AliceVector* Tokens = NewAlVector(sizeof(AliceToken));
     LexerState LocalState;
     LocalState.Char = '_';
     LocalState.Pointer = 0;
@@ -580,14 +580,14 @@ __AliceVector* AliceLexerTokenize(AliceManagementObjectRef ManagementObject)
         if (LocalToken != NULL) {
             Offset = LocalToken -> Length;
             LocalToken -> Line = LocalState.Line;
-            __PushAlVector(LocalState.Tokens, LocalToken);
+            PushAlVector(LocalState.Tokens, LocalToken);
         }
         Next(&LocalState, Offset);
     }
     // AliceToken* FinalNewLine = NewAliceToken(ALICETK_NEWLINE, LocalState.Pointer, 0, "");
-    // __PushAlVector(Tokens, FinalNewLine);
+    // PushAlVector(Tokens, FinalNewLine);
     HandleLineAliceState(&LocalState);
-    AliceToken* EndingToken = NewAliceToken(ALICETK_ENDOFCODE, LocalState.Pointer, 0, "__END_OF_CODE__");
-    __PushAlVector(Tokens, EndingToken);
+    AliceToken* EndingToken = NewAliceToken(ALICETK_ENDOFCODE, LocalState.Pointer, 0, "END_OF_CODE__");
+    PushAlVector(Tokens, EndingToken);
 	return Tokens;
 }

@@ -1,7 +1,7 @@
 #include "Main.h"
-#define __ArgumentIs(B) if (strcasecmp(CurrentChesireCommandReader(&CommandReader), B) == 0)
-#define __ChesireFile(P, C, E) if (ChesireAcessFile(P, C, E, "w") != 0) return 1;
-#define __StandardBufferSize 2048
+#define ArgumentIs(B) if (strcasecmp(CurrentChesireCommandReader(&CommandReader), B) == 0)
+#define ChesireFile(P, C, E) if (ChesireAcessFile(P, C, E, "w") != 0) return 1;
+#define StandardBufferSize 2048
 
 int ChesireAcessFile(char* Path, const char* Content, const char* Extension, const char* Mode)
 {
@@ -58,7 +58,7 @@ int ChesireCreateProcess(char* Command)
     ZeroMemory(&StartupInfo, sizeof(StartupInfo));
     ZeroMemory(&ProcessInfo, sizeof(ProcessInfo));
     StartupInfo.cb = sizeof(StartupInfo);
-    char CommandLine[__StandardBufferSize];
+    char CommandLine[StandardBufferSize];
     if (!CreateProcessA(
         NULL,
         CommandLine,
@@ -107,19 +107,19 @@ char* PeekChesireCommandReader(ChesireCommandReaderRef Reader, long Offset)
 
 int CreateChesireProjectFolder(char* ProjectName)
 {
-    __AliceMakeDir(ProjectName)
+    AliceMakeDir(ProjectName)
     
     char A[512]; snprintf(A, sizeof(A), "%s\\%s", ProjectName, "\\src");
-    __AliceMakeDir(A)
+    AliceMakeDir(A)
 
     char B[512]; snprintf(B, sizeof(B), "%s\\%s", A, "main");
-    __ChesireFile(B, "", "al")
+    ChesireFile(B, "", "al")
 
     char C[512]; snprintf(C, sizeof(C), "%s\\%s", ProjectName, "config");
-    __ChesireFile(C, "", "toml")
+    ChesireFile(C, "", "toml")
 
     char D[512]; snprintf(D, sizeof(D), "%s\\%s", ProjectName, "\\out");
-    __AliceMakeDir(D)
+    AliceMakeDir(D)
 }
 
 int main(int argc, char* argv[]) 
@@ -131,7 +131,7 @@ int main(int argc, char* argv[])
         CommandReader.Pointer < CommandReader.ArgumentCount;
         CommandReader.Pointer += 1)
     {
-        __ArgumentIs("create")
+        ArgumentIs("create")
         {
             char* ProjectName = (PeekChesireCommandReader(&CommandReader, 1));
             if (ProjectName == NULL) goto ChesireSetupDone;
@@ -139,11 +139,11 @@ int main(int argc, char* argv[])
             snprintf(B, sizeof(B), "%s\\", ProjectName);
             CreateChesireProjectFolder(B);
         }
-        __ArgumentIs("init")
+        ArgumentIs("init")
         {
             CreateChesireProjectFolder("");
         }
-        __ArgumentIs("run")
+        ArgumentIs("run")
         {
             char Output[] = "out\\AliceExec";
             char AliceCompiler[MAX_PATH];
@@ -153,11 +153,11 @@ int main(int argc, char* argv[])
                 printf("Alice language executable not found!");
                 return 1;
             }
-            char List[__StandardBufferSize] = "";
-            char AliceCompilerCommand[__StandardBufferSize];
-            char AliceExecutableCommand[__StandardBufferSize];
+            char List[StandardBufferSize] = "";
+            char AliceCompilerCommand[StandardBufferSize];
+            char AliceExecutableCommand[StandardBufferSize];
 
-            ChesireListDirectory("src", ".al", 0, List, __StandardBufferSize);
+            ChesireListDirectory("src", ".al", 0, List, StandardBufferSize);
             snprintf(AliceCompilerCommand, sizeof(AliceCompilerCommand), "%s --ll --O2 --out=%s %s", AliceCompiler, Output, List);
             snprintf(AliceExecutableCommand, sizeof(AliceExecutableCommand), "\"%s.exe\"", Output);
             int CResult = system(AliceCompilerCommand);

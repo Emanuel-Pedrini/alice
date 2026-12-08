@@ -26,24 +26,24 @@ enum Enum__ParserNodeType
 
 struct Struct__MemberDeclaration // A Common type of declaration
 {
-    __AliceString* Name;
-    __AliceType* Type;
+    AliceString* Name;
+    AliceType* Type;
     LocalSymbol* Symbol;
 };
 
 struct Struct__MemberGroupDeclaration
 {
-    __AliceVector* Members; // Vector<MemberDeclaration>*
+    AliceVector* Members; // Vector<MemberDeclaration>*
 };
 
 struct Struct__CallArgumentsDeclaration
 {
-    __AliceVector* Arguments;
+    AliceVector* Arguments;
 };
 
 struct Struct__FlagDeclaration 
 {
-    __AliceString* Name;
+    AliceString* Name;
     CallArgumentsDeclaration* CallArguments; 
 };
 
@@ -54,15 +54,15 @@ struct Struct__ReturnDeclaration
 
 struct Struct__FunctionHeadDeclaration
 {
-    __AliceString* Name;
-    __AliceType* ReturnType;
-    __AliceVector* Flags;
+    AliceString* Name;
+    AliceType* ReturnType;
+    AliceVector* Flags;
     MemberGroupDeclaration* Arguments; 
 };
 
 struct Struct__BodyDeclaration 
 {
-    __AliceVector* BodyStatements;
+    AliceVector* BodyStatements;
 };
 
 struct Struct__FunctionImplDeclaration 
@@ -73,14 +73,14 @@ struct Struct__FunctionImplDeclaration
 
 struct Struct__FunctionCallDeclaration
 {
-    __AliceString* FunctionName;
+    AliceString* FunctionName;
     CallArgumentsDeclaration* CallArguments;
 };
 
 struct Struct__VariableAssignDeclaration
 {
     MemberDeclaration* Member;
-    __AliceVector* Flags;
+    AliceVector* Flags;
     Expression* Value;
 };
 
@@ -92,8 +92,8 @@ struct Struct__MethodCallDeclaration
 
 struct  Struct__FieldAcessDeclaration
 {
-    __AliceString* ObjectName;
-    __AliceString* FieldName;
+    AliceString* ObjectName;
+    AliceString* FieldName;
 };
 
 union Union__ParserNodeDeclaration
@@ -132,7 +132,7 @@ typedef enum Enum__ParserStateContextFlag
 
 struct Struct__ParserStateContext 
 {
-    __AliceString* Name;
+    AliceString* Name;
     AliceToken* AsToken;
     ParserStateContextFlag AsFlag;
 };
@@ -140,20 +140,20 @@ struct Struct__ParserStateContext
 struct Struct__ParserState 
 {
     ParserStateContext* Context;
-    __AliceVector* InputTokens;
+    AliceVector* InputTokens;
     ExpressionReader* Reader;
     Usize Pointer;
     AliceToken* Actual;
-    __AliceVector* GeneratedNodes;
-    __AliceStack* TokenStack;
+    AliceVector* GeneratedNodes;
+    AliceStack* TokenStack;
 };
 
-ParserState* NewParserState(__AliceVector* Tokens);
+ParserState* NewParserState(AliceVector* Tokens);
 ParserNode* NewParserNode(ParserNodeType Type, ParserNodeDeclaration Declaration);
 ParserNode* ParsenizeParserState(ParserState* AliceState);
 ParserNode* ParsenizeMember(ParserState* AliceState);
-__AliceType* ParsenizeAliceType(ParserState* AliceState);
-__AliceType* ParsenizeAliceTypeMember(ParserState* AliceState);
+AliceType* ParsenizeAliceType(ParserState* AliceState);
+AliceType* ParsenizeAliceTypeMember(ParserState* AliceState);
 Expression* ParsenizeExpression(ParserState* AliceState);
 ParserNode*(*FunctionByType(AliceTokenType T))(ParserState*);
 ParserNode* ParsenizeBody(ParserState* AliceState);

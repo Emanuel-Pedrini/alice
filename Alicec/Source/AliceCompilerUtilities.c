@@ -1,17 +1,17 @@
 #include "Compiler/AliceCompilerUtilities.h"
 AliceCodeWritter* NewAliceCodeWritter(CString TargetPath)
 {
-    AliceCodeWritter* CWritter = __AlAllocate(sizeof(AliceCodeWritter));
+    AliceCodeWritter* CWritter = AlAllocate(sizeof(AliceCodeWritter));
     CWritter -> Pointer = 0;
-    CWritter -> TargetPath = __AlStringFrom(TargetPath);
-    CWritter -> WriteContent = __NewAlVector(sizeof(AliceCodeBlock));
+    CWritter -> TargetPath = AlStringFrom(TargetPath);
+    CWritter -> WriteContent = NewAlVector(sizeof(AliceCodeBlock));
     CWritter -> CurrentBlock = NewCodeBlock();
     return CWritter;
 }
 
-AliceCodeContext* NewCodeContext(AliceCodeContextKind Kind, __VoidPointer Content)
+AliceCodeContext* NewCodeContext(AliceCodeContextKind Kind, VoidPointer Content)
 {
-    AliceCodeContext* CContext = __AlAllocate(sizeof(AliceCodeContext));
+    AliceCodeContext* CContext = AlAllocate(sizeof(AliceCodeContext));
     CContext -> Kind = Kind;
     switch (CContext -> Kind)
     {
@@ -23,39 +23,39 @@ AliceCodeContext* NewCodeContext(AliceCodeContextKind Kind, __VoidPointer Conten
 
 AliceCodeLine* NewCodeLine(CString Literal)
 {
-    AliceCodeLine* CLine = __AlAllocate(sizeof(AliceCodeLine));
-    CLine -> Content = __AlStringFrom(Literal);
+    AliceCodeLine* CLine = AlAllocate(sizeof(AliceCodeLine));
+    CLine -> Content = AlStringFrom(Literal);
     return CLine;
 }
 
 AliceCodeBlock* NewCodeBlock()
 {
-    AliceCodeBlock* CBlock = __AlAllocate(sizeof(AliceCodeBlock));
+    AliceCodeBlock* CBlock = AlAllocate(sizeof(AliceCodeBlock));
     CBlock -> CloseFormat = NULL;
     CBlock -> OpenFormat = NULL;
     CBlock -> LineFormat = NULL;
     CBlock -> HasFormat = False;
     CBlock -> LineCount = 0;
     CBlock -> BlockCount = 0;
-    CBlock -> CodeLines = __NewAlVector(sizeof(AliceCodeContext));
+    CBlock -> CodeLines = NewAlVector(sizeof(AliceCodeContext));
     return CBlock;
 }
 
 Bool NewCodeBlockLine(AliceCodeBlock* Block, AliceCodeLine* Line)
 {
-    __PushAlVector(Block -> CodeLines, NewCodeContext(AlContext_Line, Line));
+    PushAlVector(Block -> CodeLines, NewCodeContext(AlContext_Line, Line));
     Block -> LineCount++;
 }
 
 Bool NewCodeBlockBlock(AliceCodeBlock* Block, AliceCodeBlock* OtherBlock)
 {
-    __PushAlVector(Block -> CodeLines, NewCodeContext(AlContext_Block, OtherBlock));
+    PushAlVector(Block -> CodeLines, NewCodeContext(AlContext_Block, OtherBlock));
     Block -> BlockCount++;
 }
 
 Bool NewCodeWriterBlock(AliceCodeWritter* Writter, AliceCodeBlock* Block)
 {
-    __PushAlVector(Writter -> WriteContent, Block);
+    PushAlVector(Writter -> WriteContent, Block);
 }
 
 Bool NewAliceCodeWritterLine(AliceCodeWritter* Writter, AliceCodeLine* Line)
@@ -68,8 +68,8 @@ Bool NewAliceCodeWritterLine(AliceCodeWritter* Writter, AliceCodeLine* Line)
 
 AliceCodeFormat* NewCodeFormat(CString Literal)
 {
-    AliceCodeFormat* CFormat = __AlAllocate(sizeof(AliceCodeFormat));
-    CFormat -> Content = __AlStringFrom(Literal);
+    AliceCodeFormat* CFormat = AlAllocate(sizeof(AliceCodeFormat));
+    CFormat -> Content = AlStringFrom(Literal);
     return CFormat;
 }
 
@@ -81,27 +81,27 @@ AliceCodeBlock* NewCodeBlockFormatted(CString OpenFormat, CString CloseFormat)
     return Block;
 }
 
-__AliceString* GetCodeByContext(AliceCodeWritter* Writter, AliceCodeContext* Context)
+AliceString* GetCodeByContext(AliceCodeWritter* Writter, AliceCodeContext* Context)
 {
-    __AliceString* Result = __AlStringFrom("");
+    AliceString* Result = AlStringFrom("");
     switch (Context -> Kind)
     {
         case AlContext_Line:
-            __AppendAlString(Result, Context -> Content.Line -> Content -> Chars);
+            AppendAlString(Result, Context -> Content.Line -> Content -> Chars);
             break;
         case AlContext_Block:
-            if (Context -> Content.Block -> OpenFormat != NULL) __AppendAlString(Result, Context -> Content.Block -> OpenFormat -> Content -> Chars);
+            if (Context -> Content.Block -> OpenFormat != NULL) AppendAlString(Result, Context -> Content.Block -> OpenFormat -> Content -> Chars);
             for (
                 Usize Interator = 0;
                 Interator < Context -> Content.Block -> CodeLines -> VSize;
                 Interator += 1
             )
             {
-                AliceCodeContext* Child = (AliceCodeContext*)__GetAlVector(Context -> Content.Block -> CodeLines, Interator);
-                __AliceString* ChildResult = (__AliceString*)GetCodeByContext(Writter, Child);
-                __AppendAlString(Result, ChildResult -> Chars);
+                AliceCodeContext* Child = (AliceCodeContext*)GetAlVector(Context -> Content.Block -> CodeLines, Interator);
+                AliceString* ChildResult = (AliceString*)GetCodeByContext(Writter, Child);
+                AppendAlString(Result, ChildResult -> Chars);
             }
-            if (Context -> Content.Block -> CloseFormat != NULL) __AppendAlString(Result, Context -> Content.Block -> CloseFormat -> Content -> Chars);
+            if (Context -> Content.Block -> CloseFormat != NULL) AppendAlString(Result, Context -> Content.Block -> CloseFormat -> Content -> Chars);
             break;
     }
     return Result;
@@ -109,32 +109,32 @@ __AliceString* GetCodeByContext(AliceCodeWritter* Writter, AliceCodeContext* Con
 
 Bool CodeWrite(AliceCodeWritter* Writter)
 {
-    __AliceString* StringWrite = CodeGenerateCodeWritter(Writter);
+    AliceString* StringWrite = CodeGenerateCodeWritter(Writter);
     AliceFileWrite(Writter -> TargetPath -> Chars, StringWrite -> Chars, "w");
 }
 
-__AliceString* CodeGenerateCodeWritter(AliceCodeWritter* Writter)
+AliceString* CodeGenerateCodeWritter(AliceCodeWritter* Writter)
 {
-    __AliceString* StringWrite = __AlStringFrom("");
+    AliceString* StringWrite = AlStringFrom("");
     for (
         Usize Interator = 0;
         Interator < Writter -> WriteContent -> VSize;
         Interator += 1
     )
     {
-        __AppendAlString
+        AppendAlString
         (
             StringWrite, 
             GetCodeByContext(Writter, 
-                NewCodeContext(AlContext_Block, (AliceCodeBlock*)__GetAlVector(Writter -> WriteContent, Interator))
+                NewCodeContext(AlContext_Block, (AliceCodeBlock*)GetAlVector(Writter -> WriteContent, Interator))
         ) -> Chars);
     }
     return StringWrite;
 }
 
-AliceCompilerResult* NewAliceCompilerResult(Bool Ok, __AliceString* Literal)
+AliceCompilerResult* NewAliceCompilerResult(Bool Ok, AliceString* Literal)
 {
-    AliceCompilerResult* CResult = __AlAllocate(sizeof(AliceCompilerResult));
+    AliceCompilerResult* CResult = AlAllocate(sizeof(AliceCompilerResult));
     CResult -> Ok = Ok;
     CResult -> RLiteral = Literal;
     return CResult; 

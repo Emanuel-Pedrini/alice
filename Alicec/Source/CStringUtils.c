@@ -108,7 +108,7 @@ char* Substring(CString Source, Usize Start, Usize End)
         return NULL;
     }
     Usize SubstringSize = PretendedSize;
-    char* TemporaryBuffer = __AlAllocate(SubstringSize * sizeof(unsigned char));
+    char* TemporaryBuffer = AlAllocate(SubstringSize * sizeof(unsigned char));
     if (TemporaryBuffer != NULL) {
         Usize x = Start;
         Usize y = 0;

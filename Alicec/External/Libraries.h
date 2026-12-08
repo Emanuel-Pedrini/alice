@@ -4,10 +4,10 @@
 #ifdef _WIN32
     #include <direct.h>
     #include <windows.h>
-    #define __AliceMakeDir(Path) _mkdir(Path);
+    #define AliceMakeDir(Path) _mkdir(Path);
 #else
     #include <sys/types.h>
-    #define __AliceMakeDir(Path) mkdir(Path, 0755);
+    #define AliceMakeDir(Path) mkdir(Path, 0755);
 #endif
 
 /* External Libraries */

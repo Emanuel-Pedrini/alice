@@ -14,5 +14,5 @@ AliceCodeObject* OpenAliceFile(char* ArchivePath);
 int AliceFileWrite(char* Path, CString Content, CString Mode);
 int BinaryWrite(char* Path, unsigned int Content);
 int AlicePathExists(CString Path);
-int ListDirectory(CString Folder, CString Filter, __AliceVector* Buffer);
+int ListDirectory(CString Folder, CString Filter, AliceVector* Buffer);
 #endif

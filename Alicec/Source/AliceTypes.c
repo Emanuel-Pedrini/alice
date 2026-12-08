@@ -1,7 +1,7 @@
 #include "Headers/AliceTypes.h"
 #include "External/Libraries.h"
 
-#define __DeclareConstantType(Type, NType, Signed, BitWidth) __AliceType Global##Type = {\
+#define DeclareConstantType(Type, NType, Signed, BitWidth) AliceType Global##Type = {\
 .Literal = #Type,\
 .Kind = AlType_##Type,\
 .Information.Numeric = {\
@@ -10,24 +10,24 @@ Signed,\
 BitWidth\
 }};
 
-__DeclareConstantType(i8, AlNumericType_Integer, True, 8)
-__DeclareConstantType(i16, AlNumericType_Integer, True, 16)
-__DeclareConstantType(i32, AlNumericType_Integer, True, 32)
-__DeclareConstantType(i64, AlNumericType_Integer, True, 64)
-__DeclareConstantType(u8, AlNumericType_Integer, False, 8)
-__DeclareConstantType(u16, AlNumericType_Integer, False, 16)
-__DeclareConstantType(u32, AlNumericType_Integer, False, 32)
-__DeclareConstantType(u64, AlNumericType_Integer, False, 64)
-__DeclareConstantType(i128, AlNumericType_Integer, True, 128)
-__DeclareConstantType(u128, AlNumericType_Integer, False, 128)
-__DeclareConstantType(f32, AlNumericType_Floating, True, 32)
-__DeclareConstantType(f64, AlNumericType_Floating, True, 64)
-__DeclareConstantType(Boolean, AlNumericType_Integer, False, 1)
-__DeclareConstantType(Char, AlNumericType_Integer, False, 8)
-__DeclareConstantType(Null, AlNumericType_Integer, False, 8)
-__DeclareConstantType(Pointer, AlNumericType_Integer, False, 8)
+DeclareConstantType(i8, AlNumericType_Integer, True, 8)
+DeclareConstantType(i16, AlNumericType_Integer, True, 16)
+DeclareConstantType(i32, AlNumericType_Integer, True, 32)
+DeclareConstantType(i64, AlNumericType_Integer, True, 64)
+DeclareConstantType(u8, AlNumericType_Integer, False, 8)
+DeclareConstantType(u16, AlNumericType_Integer, False, 16)
+DeclareConstantType(u32, AlNumericType_Integer, False, 32)
+DeclareConstantType(u64, AlNumericType_Integer, False, 64)
+DeclareConstantType(i128, AlNumericType_Integer, True, 128)
+DeclareConstantType(u128, AlNumericType_Integer, False, 128)
+DeclareConstantType(f32, AlNumericType_Floating, True, 32)
+DeclareConstantType(f64, AlNumericType_Floating, True, 64)
+DeclareConstantType(Boolean, AlNumericType_Integer, False, 1)
+DeclareConstantType(Char, AlNumericType_Integer, False, 8)
+DeclareConstantType(Null, AlNumericType_Integer, False, 8)
+DeclareConstantType(Pointer, AlNumericType_Integer, False, 8)
 
-Bool __IsBooleanOperator(AliceTokenType Type)
+Bool IsBooleanOperator(AliceTokenType Type)
 {
     switch (Type)
     {
@@ -46,78 +46,78 @@ Bool __IsBooleanOperator(AliceTokenType Type)
     }
 }
 
-__AliceType* __NewAliceType(CString __Literal, AliceTypeKind __Kind, __AliceType* __InternType)
+AliceType* NewAliceType(CString Literal, AliceTypeKind Kind, AliceType* InternType)
 {
-    __AliceType* __AlType = __AlAllocate(sizeof(__AliceType));
-    __AlType -> Kind = __Kind;
-    __AlType -> Literal = __Literal;
-    if (__Kind == AlType_Generic)
+    AliceType* AlType = AlAllocate(sizeof(AliceType));
+    AlType -> Kind = Kind;
+    AlType -> Literal = Literal;
+    if (Kind == AlType_Generic)
     {
-        __AlType -> Information.Generic.ElementType = __InternType;
-        __AlType -> Information.Generic.SizeExpressed = False;
-        __AlType -> Information.Generic.SizeExpression = NULL;
+        AlType -> Information.Generic.ElementType = InternType;
+        AlType -> Information.Generic.SizeExpressed = False;
+        AlType -> Information.Generic.SizeExpression = NULL;
     }
-    return __AlType;
+    return AlType;
 }
 
-__AliceString* ConversionToString__AliceType(__AliceType* __AlType)
+AliceString* ConversionToString__AliceType(AliceType* AlType)
 {
-    if (__AlType == NULL) return __AlStringFrom("Null");
-    else if (__AlType -> Kind == AlType_Pointer) 
+    if (AlType == NULL) return AlStringFrom("Null");
+    else if (AlType -> Kind == AlType_Pointer) 
     {
-        __AliceString* __Result = __AlStringFrom("Ptr<( ");
-        __AppendAlString(__Result, ConversionToString__AliceType(__AlType -> Information.Pointer.ElementType) -> Chars);
-        __AppendAlString(__Result, " )>");
-        return __Result;
+        AliceString* Result = AlStringFrom("Ptr<( ");
+        AppendAlString(Result, ConversionToString__AliceType(AlType -> Information.Pointer.ElementType) -> Chars);
+        AppendAlString(Result, " )>");
+        return Result;
     }
     else {
-        return __AlStringFrom(__AlType -> Literal);
+        return AlStringFrom(AlType -> Literal);
     }
 }
 
-Bool __CompareAliceType(__AliceType* Type, __AliceType* OtherType)
+Bool CompareAliceType(AliceType* Type, AliceType* OtherType)
 {
     if (Type == OtherType) return True;
     else if (Type -> Kind != OtherType -> Kind) return False;
     else if (Type -> Kind == AlType_Userdata) return (strcmp(Type -> Literal, OtherType -> Literal) == 0);
-    else if (Type -> Kind == AlType_Generic) return __CompareAliceType(
+    else if (Type -> Kind == AlType_Generic) return CompareAliceType(
         Type -> Information.Generic.ElementType, 
         OtherType -> Information.Generic.ElementType
     );
     return True;
 }
 
-__AliceDictionary* __GlobaStringToAlTypelDictionary = NULL;
-#define __StringKind(K) AliceTypeKind PointerTo##K = AlType_##K;__NewElementAlDictionary(__GlobaStringToAlTypelDictionary, __AlStringFrom(#K), &Global##K);
-__AliceType*__NativeAlTypeFromString(__AliceString* __Key, Bool __Override)
+AliceDictionary* GlobaStringToAlTypelDictionary = NULL;
+#define StringKind(K) AliceTypeKind PointerTo##K = AlType_##K;NewElementAlDictionary(GlobaStringToAlTypelDictionary, AlStringFrom(#K), &Global##K);
+AliceType*NativeAlTypeFromString(AliceString* Key, Bool Override)
 {
-    if (__GlobaStringToAlTypelDictionary == NULL) 
+    if (GlobaStringToAlTypelDictionary == NULL) 
     {
-        __GlobaStringToAlTypelDictionary = __NewAlDictionary(sizeof(__AliceType*));
-        __StringKind(u8)
-        __StringKind(u16)
-        __StringKind(u32)
-        __StringKind(u64)
-        __StringKind(i8)
-        __StringKind(i16)
-        __StringKind(i32)
-        __StringKind(i64)
-        __StringKind(f32)
-        __StringKind(f64)
-        __StringKind(Null)
+        GlobaStringToAlTypelDictionary = NewAlDictionary(sizeof(AliceType*));
+        StringKind(u8)
+        StringKind(u16)
+        StringKind(u32)
+        StringKind(u64)
+        StringKind(i8)
+        StringKind(i16)
+        StringKind(i32)
+        StringKind(i64)
+        StringKind(f32)
+        StringKind(f64)
+        StringKind(Null)
     }
-    if (__AlDictionaryContains(__GlobaStringToAlTypelDictionary, __Key) && !__Override)
-        return (*(__AliceType**)__GetAlDictionary(__GlobaStringToAlTypelDictionary, __Key));
+    if (AlDictionaryContains(GlobaStringToAlTypelDictionary, Key) && !Override)
+        return (*(AliceType**)GetAlDictionary(GlobaStringToAlTypelDictionary, Key));
     return NULL;
 }
 
-AliceCastingType __CastingType(__AliceType* FromType, __AliceType* ToType)
+AliceCastingType CastingType(AliceType* FromType, AliceType* ToType)
 {
     if (FromType == ToType) return AlCastingType_NoCasting;
-    if (__NumericType(FromType -> Kind) && __NumericType(ToType -> Kind))
+    if (NumericType(FromType -> Kind) && NumericType(ToType -> Kind))
     {
-        __AliceTypeNumericInformation FromNumericInfo = FromType -> Information.Numeric;
-        __AliceTypeNumericInformation ToNumericInfo = ToType -> Information.Numeric;
+        AliceTypeNumericInformation FromNumericInfo = FromType -> Information.Numeric;
+        AliceTypeNumericInformation ToNumericInfo = ToType -> Information.Numeric;
 
         Bool SameSigning = FromNumericInfo.IsSigned == ToNumericInfo.IsSigned;
         Bool FloatToInteger = FromNumericInfo.Type > ToNumericInfo.Type;

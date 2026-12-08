@@ -45,16 +45,15 @@
 #define RANGE_KEYWORD "range"
 #define STRUCT_KEYWORD "struct"
 #define ALICE_KEYWORD "alice"
-#define END_OF_CODE_KEYWORD "__END_OF_CODE__"
+#define END_OF_CODE_KEYWORD "END_OF_CODE__"
 
 typedef struct Struct__AliceToken AliceToken;
 typedef struct Struct__LexerState LexerState;
 typedef struct Struct__IndentationHandler IndentationHandler;
-typedef enum Enum__AliceTokenType AliceTokenType;
 
 struct Struct__IndentationHandler
 {
-    __AliceStack* IndentationHistory;
+    AliceStack* IndentationHistory;
     Usize LastIndentation;
     Usize ActualIndentation;
 };
@@ -63,16 +62,16 @@ IndentationHandler* NewIndentationHandler();
 Dsize IndentationChanged(IndentationHandler* IndHandler);
 
 struct Struct__LexerState {
-    __AliceString* Code;
+    AliceString* Code;
     Usize Pointer;
     char Char;
     Usize Line;
     Usize Depth;
     IndentationHandler* IndHandler;
-    __AliceVector* Tokens;
+    AliceVector* Tokens;
 };
 
-enum Enum__AliceTokenType {
+typedef enum Enum__AliceTokenType {
     ALICETK_ILLEGAL, 
         
     ALICETK_ARCHIVE,
@@ -181,7 +180,7 @@ enum Enum__AliceTokenType {
     ALICETK_COWARDCAST,
     ALICETK_ENDOFCODE 
 
-};
+} AliceTokenType;
 
 struct Struct__AliceToken  {
     AliceTokenType Type;
@@ -192,10 +191,10 @@ struct Struct__AliceToken  {
 };
 
 AliceToken* NewAliceToken(AliceTokenType Type, Usize Start, Usize Length, char* Literal);
-__AliceString* ConversionToString__AliceToken(AliceToken* InQ);
+AliceString* ConversionToString__AliceToken(AliceToken* InQ);
 
 
-__AliceVector* AliceLexerTokenize(AliceManagementObjectRef ManagementObject);
+AliceVector* AliceLexerTokenize(AliceManagementObjectRef ManagementObject);
 Bool IsEqual(CString Word, CString Src);
 void Skip(LexerState* AliceState);
 AliceToken* ReadIdentifier(LexerState* AliceState);

@@ -5,10 +5,10 @@
 #include "Headers/AliceDevelopmentTypes.h"
 #include "Headers/ForwardInclude.h"
 
-#define __AliceFileSuffix ".al"
-#define __AliceTargetCompilationPathPrefix "--out="
-#define __AliceMultipleIncludeSuffix "*.al"
-#define __AliceCompilationFlagPrefix "--"
+#define AliceFileSuffix ".al"
+#define AliceTargetCompilationPathPrefix "--out="
+#define AliceMultipleIncludeSuffix "*.al"
+#define AliceCompilationFlagPrefix "--"
 
 struct Struct__AliceCompilationAttributesReader
 {
@@ -21,11 +21,11 @@ struct Struct__AliceCompilationAttributesReader
 
 struct Struct__AliceCompilationAttributes 
 {
-    __AliceVector* Specifications;
-    __AliceString* TargetArchive;
-    __AliceVector* Flags;
-    __AliceDictionary* FlagValues;
-    __AliceVector* Paths;
+    AliceVector* Specifications;
+    AliceString* TargetArchive;
+    AliceVector* Flags;
+    AliceDictionary* FlagValues;
+    AliceVector* Paths;
 };
 
 AliceCompilationAttributesReader* NewAliceCompilationReader();
@@ -36,9 +36,9 @@ AliceCompilationAttributes* ReadCompilationAttributes(AliceCompilationAttributes
 
 Bool ReadCompilationPaths(AliceCompilationAttributesReader* AttributesReader);
 
-__Void ReadAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument);
-__Void ReadMultipleAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument);
-__Void ReadCompilationFlagCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument);
-__Void ReadCompilationTargetPathCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument);
+Void ReadAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument);
+Void ReadMultipleAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument);
+Void ReadCompilationFlagCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument);
+Void ReadCompilationTargetPathCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument);
 
 #endif

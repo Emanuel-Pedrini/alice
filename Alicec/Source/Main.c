@@ -10,8 +10,7 @@
 #include "Utilities/AliceDevArraySortsTools.h"
 #include "Headers/PrattParsing.h"
 #include "Headers/SemanticAnalysis.h"
-#include "Compiler/Native/AliceLLVM.h"
-#include "Compiler/Native/AliceLLVMAPI.h"
+#include "Compiler/Native/LLVMBackend.h"
 
 int AliceReadAndDecodeMain(CString* Arguments, const int NumberOfArguments)
 {
@@ -19,13 +18,13 @@ int AliceReadAndDecodeMain(CString* Arguments, const int NumberOfArguments)
     AliceCompilationAttributesRef CompilationAttributes = ReadCompilationAttributes(CompilationReader, NumberOfArguments, Arguments);
     AliceManagementObjectRef BigGirl = ManageCompilationObject(CompilationReader);
 
-    __AliceString* TargetCArchive = CompilationAttributes -> TargetArchive;
+    AliceString* TargetCArchive = CompilationAttributes -> TargetArchive;
     if (TargetCArchive == NULL) goto AliceCompilationDone;
 
-    __AliceString* CompilationPath = __AlStringFrom(TargetCArchive -> Chars);
+    AliceString* CompilationPath = AlStringFrom(TargetCArchive -> Chars);
     AliceCodeWritter* AliceSourceToTextCompiler = NewAliceCodeWritter(CompilationPath -> Chars);
 
-    __AliceVector* Tokens = AliceLexerTokenize(BigGirl);
+    AliceVector* Tokens = AliceLexerTokenize(BigGirl);
 
     ParserState* AliceParserState = NewParserState(Tokens);
     ParserNode* AliceProgramAST = ParsenizeParserState(AliceParserState);
@@ -39,13 +38,13 @@ int AliceReadAndDecodeMain(CString* Arguments, const int NumberOfArguments)
 
     AliceIRModule* AliceIR = BuildIRFromTypedASTIRBuilder(AliceBuilder, AliceProgramAST);
 
-    if (__AlDictionaryContains(CompilationReader -> Attributes -> FlagValues, __AlStringFrom("ll")))
+    if (AlDictionaryContains(CompilationReader -> Attributes -> FlagValues, AlStringFrom("ll")))
     {
-        AliceCompilerResult* CompilationResult = CompileToLLVMFromAIR(AliceSourceToTextCompiler, AliceIR);
-        if (!GetCompilationWasSucessfull(CompilationResult)) goto AliceCompilationDone;
-
-        __AliceString* OutputPath = CompilationReader -> Attributes -> TargetArchive;
-        GenerateExecutableFromObjectFile(CompilationResult -> RLiteral -> Chars, OutputPath -> Chars, "default<O2>", False, False);
+        LLVMBackendContextRef Context = NewLLVMBackendContext("alice");
+        LLVMBackendCompileFromAIR(Context, AliceIR);
+        LLVMBackendVerifyModule(Context);
+        LLVMBackendOptimize(Context, 2);
+        LLVMBackendEmit(Context, CompilationAttributes -> TargetArchive -> Chars);
     }
     return 0;
 
@@ -56,7 +55,7 @@ int AliceReadAndDecodeMain(CString* Arguments, const int NumberOfArguments)
 int VirtualMain(const int argc, CString* argv)
 {
     int ReadDecodeResult = AliceReadAndDecodeMain(argv, argc);
-    __AlFreeAll();
+    AlFreeAll();
     return ReadDecodeResult;
 }
 

@@ -2,4 +2,5 @@ Chesire/Rust/target/
 Chesire/Rust/Cargo.lock
 Chesire/Rust/Cargo.toml
 .vscode/
+Alicec/Compiler/LLVM
 *.exe

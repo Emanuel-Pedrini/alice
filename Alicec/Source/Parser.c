@@ -2,14 +2,14 @@
 #include "External/Libraries.h"
 #include "External/Libraries.h"
 
-ParserState* NewParserState(__AliceVector* Tokens)
+ParserState* NewParserState(AliceVector* Tokens)
 {
-    ParserState* TemporaryBuffer = __AlAllocate(sizeof(ParserState));
-    TemporaryBuffer -> Actual = __GetAlVector(Tokens, 0);
+    ParserState* TemporaryBuffer = AlAllocate(sizeof(ParserState));
+    TemporaryBuffer -> Actual = GetAlVector(Tokens, 0);
     TemporaryBuffer -> Pointer = 0;
     TemporaryBuffer -> InputTokens = Tokens;
-    TemporaryBuffer -> GeneratedNodes = __NewAlVector(sizeof(ParserNode));
-    TemporaryBuffer -> TokenStack = __NewAlStack(sizeof(AliceToken));
+    TemporaryBuffer -> GeneratedNodes = NewAlVector(sizeof(ParserNode));
+    TemporaryBuffer -> TokenStack = NewAlStack(sizeof(AliceToken));
     TemporaryBuffer -> Reader = NewExpressionReader();
     TemporaryBuffer -> Reader -> ConstExpression = Tokens;
     TemporaryBuffer -> Reader -> RightDelimiter = ALICETK_ANYTHING;
@@ -18,7 +18,7 @@ ParserState* NewParserState(__AliceVector* Tokens)
 
 ParserNode* NewParserNode(ParserNodeType Type, ParserNodeDeclaration Declaration)
 {
-    ParserNode* TemporaryBuffer = __AlAllocate(sizeof(ParserNode));
+    ParserNode* TemporaryBuffer = AlAllocate(sizeof(ParserNode));
     TemporaryBuffer -> Type = Type;
     TemporaryBuffer -> Declaration = Declaration;
     return TemporaryBuffer;
@@ -26,23 +26,23 @@ ParserNode* NewParserNode(ParserNodeType Type, ParserNodeDeclaration Declaration
 
 AliceToken* CurrentTokenParserState(ParserState* AliceState)
 {
-    return ((AliceToken*)__GetAlVector(AliceState -> InputTokens, AliceState -> Pointer));
+    return ((AliceToken*)GetAlVector(AliceState -> InputTokens, AliceState -> Pointer));
 }
 
 AliceToken* PeekTokenParserState(ParserState* AliceState, int32_t Offset)
 {
     int32_t AcessIndex = AliceState -> Pointer + Offset;
     if (AcessIndex < 0 || AcessIndex >= AliceState -> InputTokens -> VSize) return NULL; 
-    return ((AliceToken*)__GetAlVector(AliceState -> InputTokens, AcessIndex));
+    return ((AliceToken*)GetAlVector(AliceState -> InputTokens, AcessIndex));
 }
-__Void SetPointerParserState(ParserState* AliceState, Usize NewValue)
+Void SetPointerParserState(ParserState* AliceState, Usize NewValue)
 {
     if (NewValue > AliceState -> InputTokens -> VSize) return;
     AliceState -> Pointer = NewValue;
     AliceState -> Actual = CurrentTokenParserState(AliceState);
 }
 
-__Void FowardPointerParserState(ParserState* AliceState)
+Void FowardPointerParserState(ParserState* AliceState)
 {
     SetPointerParserState(AliceState, AliceState -> Pointer + 1);
 }
@@ -54,7 +54,7 @@ AliceToken* ConsumeTokenParserState(ParserState* AliceState)
     return T;
 }
 
-__Void RaiseParserError(ParserState* AliceState)
+Void RaiseParserError(ParserState* AliceState)
 {
 
 }
@@ -78,23 +78,23 @@ ParserNode* ParsenizeMember(ParserState* AliceState)
     AliceToken* IdentifierToken = ExpectTokenParserState(AliceState, ALICETK_IDENTIFIER);
     if (IdentifierToken == NULL) return NULL;
     ExpectTokenParserState(AliceState, MEMBER_DELIMITER);
-    __AliceType* Type = ParsenizeAliceType(AliceState);
+    AliceType* Type = ParsenizeAliceType(AliceState);
     ParserNodeDeclaration Declaration;
-    MemberDeclaration Member = {__AlStringFrom(IdentifierToken -> Literal), Type};
+    MemberDeclaration Member = {AlStringFrom(IdentifierToken -> Literal), Type};
     Declaration.FieldMember = Member;
     return NewParserNode(AsMember, Declaration);
 }
 
-__AliceVector* ParsenizeMemberGroup(ParserState* AliceState, AliceTokenType Delimiter)
+AliceVector* ParsenizeMemberGroup(ParserState* AliceState, AliceTokenType Delimiter)
 {
-    __AliceVector* MemberGroup = __NewAlVector(sizeof(MemberDeclaration));
+    AliceVector* MemberGroup = NewAlVector(sizeof(MemberDeclaration));
     if (PeekTokenParserState(AliceState, 0) -> Type == Delimiter) return MemberGroup;
     while (True)
     {
         ParserNode* Member = ParsenizeMember(AliceState);
         if (Member != NULL)
         {
-            __PushAlVector(MemberGroup, &(Member->Declaration.FieldMember));
+            PushAlVector(MemberGroup, &(Member->Declaration.FieldMember));
         }
         if (PeekTokenParserState(AliceState, 0) -> Type == ARGUMENT_DELIMITER) 
         {
@@ -111,7 +111,7 @@ __AliceVector* ParsenizeMemberGroup(ParserState* AliceState, AliceTokenType Deli
     return MemberGroup;
 }
 
-__AliceType* ParsenizeAliceType(ParserState* AliceState)
+AliceType* ParsenizeAliceType(ParserState* AliceState)
 {
     AliceToken* ActualToken = PeekTokenParserState(AliceState, 0);
     if (ActualToken != NULL) 
@@ -119,15 +119,15 @@ __AliceType* ParsenizeAliceType(ParserState* AliceState)
         if (ActualToken -> Type == POINTER_DELIMITER)
         {
             FowardPointerParserState(AliceState);
-            __AliceType* T = ParsenizeAliceType(AliceState);
-            return __NewAliceType("", AlType_Pointer, T);
+            AliceType* T = ParsenizeAliceType(AliceState);
+            return NewAliceType("", AlType_Pointer, T);
         }
         else TWO_TOKEN_DECLR(ALICETK_IDENTIFIER, ALICETK_LEFTARROW)
         {
             AliceToken* IdentifierToken = ConsumeTokenParserState(AliceState);
             FowardPointerParserState(AliceState);
-            __AliceType* T = ParsenizeAliceType(AliceState);
-            __AliceType* G = __NewAliceType(IdentifierToken -> Literal, AlType_Generic, T);
+            AliceType* T = ParsenizeAliceType(AliceState);
+            AliceType* G = NewAliceType(IdentifierToken -> Literal, AlType_Generic, T);
             while (True)
             {
                 if (ActualToken -> Type == ARGUMENT_DELIMITER) 
@@ -150,10 +150,10 @@ __AliceType* ParsenizeAliceType(ParserState* AliceState)
         else if (ActualToken -> Type == ALICETK_IDENTIFIER)
         {
             AliceToken* IdentifierToken = ExpectTokenParserState(AliceState, ALICETK_IDENTIFIER);
-            __AliceType* Type = __NativeAlTypeFromString(__AlStringFrom(IdentifierToken -> Literal), False);
+            AliceType* Type = NativeAlTypeFromString(AlStringFrom(IdentifierToken -> Literal), False);
             if (Type == NULL)
             {
-                Type = __NewAliceType(IdentifierToken -> Literal, AlType_Userdata, NULL);
+                Type = NewAliceType(IdentifierToken -> Literal, AlType_Userdata, NULL);
             }
             return Type;
         }
@@ -177,7 +177,7 @@ Expression* ParsenizeExpression(ParserState* AliceState)
 ParserNode* ParsenizeVariableAssign(ParserState* AliceState)
 {
     ParserNode* AssignmentMember = ParsenizeMember(AliceState);
-    __AliceVector* AssignmentFlags = __NewAlVector(sizeof(FlagDeclaration));
+    AliceVector* AssignmentFlags = NewAlVector(sizeof(FlagDeclaration));
     Expression* AssignmentValue = NULL;
     ParserNodeDeclaration Declaration;
 
@@ -215,15 +215,15 @@ ParserNode* ParsenizeIdentifier(ParserState* AliceState)
 
 ParserNode* ParsenizeBody(ParserState* AliceState)
 {
-    __AliceVector* Nodes = __NewAlVector(sizeof(ParserNode));
+    AliceVector* Nodes = NewAlVector(sizeof(ParserNode));
     while(!(
         PeekTokenParserState(AliceState, 0) -> Type == ALICETK_ENDOFCODE || PeekTokenParserState(AliceState, 0) -> Type == ALICETK_DEDENT))
     {
         ParserNode* NewNode = ParsenizeDeclaration(AliceState);
-        if (NewNode != NULL) __PushAlVector(Nodes, NewNode);
+        if (NewNode != NULL) PushAlVector(Nodes, NewNode);
     }
     ExpectTokenParserState(AliceState, ALICETK_DEDENT);
-    BodyDeclaration* BodyDeclr = __AlAllocate(sizeof(BodyDeclaration));
+    BodyDeclaration* BodyDeclr = AlAllocate(sizeof(BodyDeclaration));
     BodyDeclr -> BodyStatements = Nodes;
     ParserNodeDeclaration Declaration;
     Declaration.FieldBody = *BodyDeclr;
@@ -239,7 +239,7 @@ ParserNode* ParsenizeReturn(ParserState* AliceState)
 {
     FowardPointerParserState(AliceState);
     Expression* Expr = ParsenizeExpression(AliceState);
-    ReturnDeclaration* Return = __AlAllocate(sizeof(ReturnDeclaration));
+    ReturnDeclaration* Return = AlAllocate(sizeof(ReturnDeclaration));
     Return -> Value = Expr;
     ParserNodeDeclaration Declaration;
     Declaration.FieldReturn = *Return; 
@@ -249,7 +249,7 @@ ParserNode* ParsenizeReturn(ParserState* AliceState)
 ParserNode* ParsenizeFunction(ParserState* AliceState)
 {
     FowardPointerParserState(AliceState);
-    __AliceVector* Flags = __NewAlVector(sizeof(FlagDeclaration));
+    AliceVector* Flags = NewAlVector(sizeof(FlagDeclaration));
 
     while (PeekTokenParserState(AliceState, 0) -> Type != ALICETK_IDENTIFIER && PeekTokenParserState(AliceState, 1) -> Type == ALICETK_LEFTPARENTHESIS)
     {
@@ -258,11 +258,11 @@ ParserNode* ParsenizeFunction(ParserState* AliceState)
     AliceToken* IdentifierToken = ConsumeTokenParserState(AliceState);
     
     ExpectTokenParserState(AliceState, ALICETK_LEFTPARENTHESIS);
-    __AliceVector* Arguments = ParsenizeMemberGroup(AliceState, ALICETK_RIGHTPARENTHESIS);
+    AliceVector* Arguments = ParsenizeMemberGroup(AliceState, ALICETK_RIGHTPARENTHESIS);
     ExpectTokenParserState(AliceState, ALICETK_RIGHTPARENTHESIS);
     ExpectTokenParserState(AliceState, ALICETK_RIGHTSETTER);
 
-    __AliceType* ReturnType = ParsenizeAliceType(AliceState);
+    AliceType* ReturnType = ParsenizeAliceType(AliceState);
     
     if (PeekTokenParserState(AliceState, 0) -> Type == ALICETK_NEWLINE)
     {
@@ -274,11 +274,11 @@ ParserNode* ParsenizeFunction(ParserState* AliceState)
     ExpectTokenParserState(AliceState, ALICETK_NEWLINE);
     ParserNode* Body = ParsenizeBody(AliceState);
 
-    MemberGroupDeclaration* Group = __AlAllocate(sizeof(MemberGroupDeclaration));
+    MemberGroupDeclaration* Group = AlAllocate(sizeof(MemberGroupDeclaration));
     Group -> Members = Arguments;
 
-    FunctionHeadDeclaration* Head = __AlAllocate(sizeof(FunctionHeadDeclaration)); 
-    Head -> Name = __AlStringFrom(IdentifierToken -> Literal);
+    FunctionHeadDeclaration* Head = AlAllocate(sizeof(FunctionHeadDeclaration)); 
+    Head -> Name = AlStringFrom(IdentifierToken -> Literal);
     Head -> ReturnType = ReturnType;
     Head -> Flags = Flags;
     Head -> Arguments = Group;

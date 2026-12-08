@@ -5,19 +5,19 @@
 
 void IncludeManagementObject(AliceManagementObject* Girl, AliceCodeObject* CodeObject) 
 {
-    __PushAlVector(Girl -> CodeObjects, CodeObject);
+    PushAlVector(Girl -> CodeObjects, CodeObject);
 
-    __AppendAlString(Girl -> SourceCode, ARCHIVE_MARKER);
-    __AppendAlString(Girl -> SourceCode, CodeObject -> Name);
-    __AppendAlString(Girl -> SourceCode, ARCHIVE_MARKER);
-    __AppendAlString(Girl -> SourceCode, " ");
-    __AppendAlString(Girl -> SourceCode, CodeObject -> Code);
+    AppendAlString(Girl -> SourceCode, ARCHIVE_MARKER);
+    AppendAlString(Girl -> SourceCode, CodeObject -> Name);
+    AppendAlString(Girl -> SourceCode, ARCHIVE_MARKER);
+    AppendAlString(Girl -> SourceCode, " ");
+    AppendAlString(Girl -> SourceCode, CodeObject -> Code);
 }
 
 AliceManagementObject* NewAliceManagementObject()
 {
-    AliceManagementObject* Girl = __AlAllocate(sizeof(AliceManagementObject));
-    Girl -> CodeObjects = __NewAlVector(sizeof(AliceCodeObject));
-    Girl -> SourceCode = __AlStringFrom("");
+    AliceManagementObject* Girl = AlAllocate(sizeof(AliceManagementObject));
+    Girl -> CodeObjects = NewAlVector(sizeof(AliceCodeObject));
+    Girl -> SourceCode = AlStringFrom("");
     return Girl;
 }

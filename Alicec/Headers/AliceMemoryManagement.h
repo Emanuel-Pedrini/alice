@@ -5,56 +5,56 @@
 #include "Headers/ForwardInclude.h"
 #include "External/Libraries.h"
 
-typedef struct Struct__AliceAllocationChunk __AliceAllocationChunk;
-typedef struct Struct__AliceAllocationArena __AliceAllocationArena;
-typedef struct Struct__AliceAllocationArenaMark __AliceAllocationArenaMark;
+typedef struct Struct__AliceAllocationChunk AliceAllocationChunk;
+typedef struct Struct__AliceAllocationArena AliceAllocationArena;
+typedef struct Struct__AliceAllocationArenaMark AliceAllocationArenaMark;
 
-#define __ALICE_MAIN_MARK_STACK_SIZE 128
-#define __ALICE_ARENA_ALIGNMENT (8)
+#define ALICE_MAIN_MARK_STACK_SIZE 128
+#define ALICE_ARENA_ALIGNMENT (8)
 
-extern __AliceAllocationArena* __MainArena;
+extern AliceAllocationArena* MainArena;
 
-static Usize __ArenaAlignment(Usize N) { return ((N + __ALICE_ARENA_ALIGNMENT - 1) & ~(Usize)(__ALICE_ARENA_ALIGNMENT - 1)); }
+static Usize ArenaAlignment(Usize N) { return ((N + ALICE_ARENA_ALIGNMENT - 1) & ~(Usize)(ALICE_ARENA_ALIGNMENT - 1)); }
 
 
 struct  Struct__AliceAllocationChunk
 {
     Usize Size;
     Usize Capacity;
-    __AliceAllocationChunk* Next;
+    AliceAllocationChunk* Next;
     char Data[];
 };
 
 struct Struct__AliceAllocationArena
 {
-    __AliceAllocationChunk* HeadChunk;
+    AliceAllocationChunk* HeadChunk;
     Usize DefaultChunk;
 };
 
 struct Struct__AliceAllocationArenaMark
 {
-    __AliceAllocationChunk* Chunk;
+    AliceAllocationChunk* Chunk;
     Usize Size;
 };
 
-__AliceAllocationArena* __NewAllocationArena(Usize Size);
-__AliceAllocationArenaMark __NewAlAllocationMark(__AliceAllocationArena* __Arena);
-__AliceAllocationChunk* __NewAlAllocationChunk();
-__VoidPointer __AllocateAlArena(__AliceAllocationArena* __Arena, Usize __ObjectSize);
-__VoidPointer __ReallocateAlArena(__AliceAllocationArena* __Arena, __VoidPointer __Object, Usize __NewObjectSize);
-__Void __DeallocateAlArenaFromMark(__AliceAllocationArena* __Arena, __AliceAllocationArenaMark __Mark);
-__Void __DeallocateAlArena(__AliceAllocationArena* __Arena);
-__Void __MassDeallocateAlArena(__AliceAllocationArena* __Arena);
-__VoidPointer __AlAllocate(Usize __ObjectSize);
-__VoidPointer __AlReallocate(__VoidPointer __Object, Usize __OldObjectSize, Usize __ObjectSize);
-__Void __AlDeallocate(__VoidPointer __Object);
-__Void __AlFreeAll();
+AliceAllocationArena* NewAllocationArena(Usize Size);
+AliceAllocationArenaMark NewAlAllocationMark(AliceAllocationArena* Arena);
+AliceAllocationChunk* NewAlAllocationChunk();
+VoidPointer AllocateAlArena(AliceAllocationArena* Arena, Usize ObjectSize);
+VoidPointer ReallocateAlArena(AliceAllocationArena* Arena, VoidPointer Object, Usize NewObjectSize);
+Void DeallocateAlArenaFromMark(AliceAllocationArena* Arena, AliceAllocationArenaMark Mark);
+Void DeallocateAlArena(AliceAllocationArena* Arena);
+Void MassDeallocateAlArena(AliceAllocationArena* Arena);
+VoidPointer AlAllocate(Usize ObjectSize);
+VoidPointer AlReallocate(VoidPointer Object, Usize OldObjectSize, Usize ObjectSize);
+Void AlDeallocate(VoidPointer Object);
+Void AlFreeAll();
 
 
 // Helpers
-extern __AliceAllocationArenaMark __MainMarkStack[__ALICE_MAIN_MARK_STACK_SIZE];
-extern Usize __MainMarkStackPointer;
+extern AliceAllocationArenaMark MainMarkStack[ALICE_MAIN_MARK_STACK_SIZE];
+extern Usize MainMarkStackPointer;
 
-#define __QMark {__MainMarkStack[__MainMarkStackPointer] = __NewAlAllocationMark(__MainArena);__MainMarkStackPointer++;}
-#define __QUnmark {if (__MainMarkStackPointer > 0) {__DeallocateAlArenaFromMark(__MainArena, __MainMarkStack[__MainMarkStackPointer - 1]);__MainMarkStackPointer--;}}
+#define QMark {MainMarkStack[MainMarkStackPointer] = NewAlAllocationMark(MainArena);MainMarkStackPointer++;}
+#define QUnmark {if (MainMarkStackPointer > 0) {DeallocateAlArenaFromMark(MainArena, MainMarkStack[MainMarkStackPointer - 1]);MainMarkStackPointer--;}}
 #endif

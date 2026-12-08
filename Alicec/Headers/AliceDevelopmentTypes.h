@@ -1,6 +1,10 @@
 #ifndef _AliceTypesCLangH_
 #define _AliceTypesCLangH_
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #include "External/Libraries.h"
 #include "Headers/AliceMemoryManagement.h"
 #include "Headers/Lexer.h"
@@ -9,17 +13,17 @@
 
 #define True ((Bool)1)
 #define False ((Bool)0)
-#define __ForIn(V, I, S) for (int I = S ; I < V -> VSize; I++)
-#define __Max(A, B) ((A) > (B)) ? (A) : (B);
-#define __AlVector(V, E) __AliceVector* V = __NewAlVector(sizeof(E));
+#define ForIn(V, I, S) for (int I = S ; I < V -> VSize; I++)
+#define Max(A, B) ((A) > (B)) ? (A) : (B);
+#define AlVector(V, E) AliceVector* V = NewAlVector(sizeof(E));
 static int DebugCount = 0;
 #define DEBUG(MSG) fprintf(stderr, "[DEBUG(%d)] %s\n", DebugCount, #MSG);DebugCount++;
 
-typedef struct Struct__AliceListNode __AliceListNode;
-typedef struct Struct__AliceListNode __AliceListNode;
-typedef struct Struct__AliceList __AliceList;
-typedef struct Struct__AliceRefCounted __AliceRefCounted;
-typedef struct Struct__AliceDictionary __AliceDictionary;
+typedef struct Struct__AliceListNode AliceListNode;
+typedef struct Struct__AliceListNode AliceListNode;
+typedef struct Struct__AliceList AliceList;
+typedef struct Struct__AliceRefCounted AliceRefCounted;
+typedef struct Struct__AliceDictionary AliceDictionary;
 
 struct Struct__AliceRefCounted
 {
@@ -32,88 +36,92 @@ struct Struct__AliceVector
     Usize VSize;
     Usize VCapacity;
     Usize ESize;
-    __AliceRefCounted* RefCount;
+    AliceRefCounted* RefCount;
 };
 
-__AliceVector* __NewAlVector(Usize __ElementSize);
-__AliceVector* __AlVectorWithCapacity(Usize __ElementSize, Usize __Capacity);
-__Void __ResizeAlVector(__AliceVector* __AlVector, Usize __NewSize);
-__Void __PushAlVector(__AliceVector* __AlVector, __VoidPointer __Element);
-__Void __MultiplePushAlVector(__AliceVector* __AlVector, Usize __Qtd, ...);
-__VoidPointer __PopAlVector(__AliceVector* __AlVector);
-__VoidPointer __GetAlVector(__AliceVector* __AlVector, Usize __Index);
-__AliceString* ConversionToString__AliceVector(__AliceVector* __AlVector);
-__Void __InsertAlVector(__AliceVector* __AlVector, __VoidPointer __Element, Usize __Index);
-__Void __HardInsertAlVector(__AliceVector* __AlVector, __VoidPointer __Element, Usize __Index);
+AliceVector* NewAlVector(Usize ElementSize);
+AliceVector* AlVectorWithCapacity(Usize ElementSize, Usize Capacity);
+Void ResizeAlVector(AliceVector* AlVector, Usize NewSize);
+Void PushAlVector(AliceVector* AlVector, VoidPointer Element);
+Void MultiplePushAlVector(AliceVector* AlVector, Usize Qtd, ...);
+VoidPointer PopAlVector(AliceVector* AlVector);
+VoidPointer GetAlVector(AliceVector* AlVector, Usize Index);
+AliceString* ConversionToString__AliceVector(AliceVector* AlVector);
+Void InsertAlVector(AliceVector* AlVector, VoidPointer Element, Usize Index);
+Void HardInsertAlVector(AliceVector* AlVector, VoidPointer Element, Usize Index);
 
 struct Struct__AliceString
 {
     char* Chars;
     Usize SSize;
     Usize SCapacity;
-    __AliceRefCounted* RefCount;
+    AliceRefCounted* RefCount;
 };
 
-__AliceString* __NewAlString();
-__AliceString* __AlStringFrom(CString __Source);
-__AliceString* __ConcatenateAlString(Usize __Qtd, ...);
-__Void __AppendAlString(__AliceString* __AlString, CString __Source);
-Bool __AlStringCompare(__AliceString* __AlString, __AliceString* __AlStringSource);
-__AliceString* __JoinAlString(CString __Separator, Usize __Qtd, ...);
-__AliceString* __FloatToString(double __N);
-__AliceString* __IntToString(long int __N);
-double __StringToDouble(__AliceString* __AlString);
-long int __StringToInt(__AliceString* __AlString, Usize __Base);
-__Void __DropAlString(void* __AlString);
-__Void __AddCharAlString(__AliceString* __AlString, const char __Character);
+AliceString* NewAlString();
+AliceString* AlStringFrom(CString Source);
+AliceString* ConcatenateAlString(Usize Qtd, ...);
+Void AppendAlString(AliceString* AlString, CString Source);
+Bool AlStringCompare(AliceString* AlString, AliceString* AlStringSource);
+AliceString* JoinAlString(CString Separator, Usize Qtd, ...);
+AliceString* FloatToString(double N);
+AliceString* IntToString(long int N);
+double StringToDouble(AliceString* AlString);
+long int StringToInt(AliceString* AlString, Usize Base);
+Void DropAlString(void* AlString);
+Void AddCharAlString(AliceString* AlString, const char Character);
 
 struct Struct__AliceListNode
 {
-    __VoidPointer Element;
-    __AliceListNode* Previous;
-    __AliceListNode* Next;
-    __AliceRefCounted* RefCount;
+    VoidPointer Element;
+    AliceListNode* Previous;
+    AliceListNode* Next;
+    AliceRefCounted* RefCount;
 };
 
 struct Struct__AliceList
 {
-    __AliceListNode* FirstElement;
-    __AliceListNode* LastElement;
-    __AliceRefCounted* RefCount;
+    AliceListNode* FirstElement;
+    AliceListNode* LastElement;
+    AliceRefCounted* RefCount;
 };
 
-__AliceListNode* __NewAlListNode(void* __Element, __AliceListNode* __Previous, __AliceListNode* __Next);
-__AliceListNode* __AlListNodeContaining();
-__AliceList* __NewAlList();
-__Void __AlListAppend(__AliceList* __List, void* __Element);
+AliceListNode* NewAlListNode(void* Element, AliceListNode* Previous, AliceListNode* Next);
+AliceListNode* AlListNodeContaining();
+AliceList* NewAlList();
+Void AlListAppend(AliceList* List, void* Element);
 
 struct Struct__AliceStack
 {
     Usize Pointer;
-    __AliceVector* Elements;
-    __AliceRefCounted* RefCount;
+    AliceVector* Elements;
+    AliceRefCounted* RefCount;
 };
 
-__AliceStack* __NewAlStack(Usize __ElementSize);
-__Void __PushAlStack(__AliceStack* __Stack, __VoidPointer __Element);
-__VoidPointer __PopAlStack(__AliceStack* __Stack);
-__AliceVector* __MultiplePopAlStack(__AliceStack* __Stack, Usize __Quantity);
-__VoidPointer __LookAlStack(__AliceStack* __Stack);
-__VoidPointer __DeepLookAlStack(__AliceStack* __Stack, Usize __Depth);
+AliceStack* NewAlStack(Usize ElementSize);
+Void PushAlStack(AliceStack* Stack, VoidPointer Element);
+VoidPointer PopAlStack(AliceStack* Stack);
+AliceVector* MultiplePopAlStack(AliceStack* Stack, Usize Quantity);
+VoidPointer LookAlStack(AliceStack* Stack);
+VoidPointer DeepLookAlStack(AliceStack* Stack, Usize Depth);
 
 struct Struct__AliceDictionary
 {
-    __AliceVector* Keys; // Vector<Usize>*
-    __AliceVector* Values; // Vector<Generic>*
+    AliceVector* Keys; // Vector<Usize>*
+    AliceVector* Values; // Vector<Generic>*
     Usize Size;
 };
 
-__AliceDictionary* __NewAlDictionary(Usize __ValueSize);
-Usize __HashCodeFromString(__AliceString* __Key);
-Usize __IndexFromStringAlDictionary(__AliceDictionary* __AlDictionary, __AliceString* __Key);
-Bool __NewElementAlDictionary(__AliceDictionary* __AlDictionary, __AliceString* __Key, __VoidPointer __Value);
-__VoidPointer __GetAlDictionary(__AliceDictionary* __AlDictionary, __AliceString* __Key);
-__Void __MultipleNewElementsAlDictionary(__AliceDictionary* __AlDictionary, Usize __Qtd, ...);
-__AliceDictionary* __NewAlDictionaryWithElements(Usize __ValueSize, Usize __Qtd, ...);
-Bool __AlDictionaryContains(__AliceDictionary* __AlDictionary, __AliceString* __Key);
+AliceDictionary* NewAlDictionary(Usize ValueSize);
+Usize HashCodeFromString(AliceString* Key);
+Usize IndexFromStringAlDictionary(AliceDictionary* AlDictionary, AliceString* Key);
+Bool NewElementAlDictionary(AliceDictionary* AlDictionary, AliceString* Key, VoidPointer Value);
+VoidPointer GetAlDictionary(AliceDictionary* AlDictionary, AliceString* Key);
+Void MultipleNewElementsAlDictionary(AliceDictionary* AlDictionary, Usize Qtd, ...);
+AliceDictionary* NewAlDictionaryWithElements(Usize ValueSize, Usize Qtd, ...);
+Bool AlDictionaryContains(AliceDictionary* AlDictionary, AliceString* Key);
+#ifdef __cplusplus
+}
+#endif
+
 #endif

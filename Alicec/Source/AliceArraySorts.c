@@ -1,45 +1,45 @@
 #include "Utilities/AliceDevArraySortsTools.h"
 
-Dsize* __InsertionSort(Dsize* __Array, Usize __ArraySize)
+Dsize* InsertionSort(Dsize* Array, Usize ArraySize)
 {
     for 
     (
-        Usize __Interator = 1;
-        __Interator < __ArraySize;
-        __Interator++
+        Usize Interator = 1;
+        Interator < ArraySize;
+        Interator++
     )
     {
-        Dsize __Key = __Array[__Interator];
-        Usize __HelperInterator = __Interator;
-        while (__HelperInterator > 0 && __Array[__HelperInterator - 1] > __Key)
+        Dsize Key = Array[Interator];
+        Usize HelperInterator = Interator;
+        while (HelperInterator > 0 && Array[HelperInterator - 1] > Key)
         {
-            __Array[__HelperInterator] = __Array[__HelperInterator - 1];
-            __HelperInterator--;
+            Array[HelperInterator] = Array[HelperInterator - 1];
+            HelperInterator--;
         }
-        __Array[__HelperInterator] = __Key;
+        Array[HelperInterator] = Key;
     }
-    Dsize* __ArrayPointerCopy = __Array;
-    return __ArrayPointerCopy;
+    Dsize* ArrayPointerCopy = Array;
+    return ArrayPointerCopy;
 }
 
-Dsize* __BubbleSort(Dsize* __Array, Usize __ArraySize)
+Dsize* BubbleSort(Dsize* Array, Usize ArraySize)
 {
 
 }
 
-__AliceString* ConversionToString__DsizeArray(Dsize* __Array, Usize __ArraySize)
+AliceString* ConversionToString__DsizeArray(Dsize* Array, Usize ArraySize)
 {
-    __AliceString* __Result = __AlStringFrom("[ ");
-    for (Usize __Interator = 0;
-        __Interator < __ArraySize;
-        __Interator++)
+    AliceString* Result = AlStringFrom("[ ");
+    for (Usize Interator = 0;
+        Interator < ArraySize;
+        Interator++)
     {
-        char __Buffer[32];
-        snprintf(__Buffer, sizeof(__Buffer), "%d", __Array[__Interator]);
-        __AppendAlString(__Result, __Buffer);
-        if (__Interator + 1 < __ArraySize) __AppendAlString(__Result, " , ");
+        char Buffer[32];
+        snprintf(Buffer, sizeof(Buffer), "%d", Array[Interator]);
+        AppendAlString(Result, Buffer);
+        if (Interator + 1 < ArraySize) AppendAlString(Result, " , ");
     }
-    __AppendAlString(__Result, " ]");
-    return __Result;
+    AppendAlString(Result, " ]");
+    return Result;
 }
 

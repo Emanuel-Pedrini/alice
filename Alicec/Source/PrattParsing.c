@@ -4,15 +4,15 @@
 
 Expression* NewExpression(ExpressionType Type, OperandValue ConstOperand)
 {
-    Expression* ExpressionN = __AlAllocate(sizeof(Expression));
+    Expression* ExpressionN = AlAllocate(sizeof(Expression));
     ExpressionN -> Type = Type;
     ExpressionN -> Value = ConstOperand;
     return ExpressionN;
 }
 
-AcessCallOperator* NewFunctionCallOperator(Expression* Callee, __AliceVector* Arguments)
+AcessCallOperator* NewFunctionCallOperator(Expression* Callee, AliceVector* Arguments)
 {
-    AcessCallOperator* OperatorF = __AlAllocate(sizeof(AcessCallOperator));
+    AcessCallOperator* OperatorF = AlAllocate(sizeof(AcessCallOperator));
     OperatorF -> Callee = Callee;
     OperatorF -> Arguments = Arguments;
     return OperatorF; 
@@ -20,7 +20,7 @@ AcessCallOperator* NewFunctionCallOperator(Expression* Callee, __AliceVector* Ar
 
 UnaryOperator* NewUnaryOperator(AliceToken* Operator, Expression* Operand)
 {
-    UnaryOperator* UnaryOp = __AlAllocate(sizeof(UnaryOperator));
+    UnaryOperator* UnaryOp = AlAllocate(sizeof(UnaryOperator));
     UnaryOp -> Operand = Operand;
     UnaryOp -> Operator = Operator;
     return UnaryOp;
@@ -28,7 +28,7 @@ UnaryOperator* NewUnaryOperator(AliceToken* Operator, Expression* Operand)
 
 BinaryOperator* NewBinaryOperator(AliceToken* Operator, Expression* Left, Expression* Right)
 {
-    BinaryOperator* BinaryOp = __AlAllocate(sizeof(BinaryOperator));
+    BinaryOperator* BinaryOp = AlAllocate(sizeof(BinaryOperator));
     BinaryOp -> Left = Left;
     BinaryOp -> Right = Right;
     BinaryOp -> Operator = Operator;
@@ -37,66 +37,66 @@ BinaryOperator* NewBinaryOperator(AliceToken* Operator, Expression* Left, Expres
 
 ExpressionReader* NewExpressionReader()
 {
-    ExpressionReader* ExpressionR = __AlAllocate(sizeof(ExpressionReader));
-    __AliceVector* V = __NewAlVector(sizeof(AliceToken));
+    ExpressionReader* ExpressionR = AlAllocate(sizeof(ExpressionReader));
+    AliceVector* V = NewAlVector(sizeof(AliceToken));
     ExpressionR -> ConstExpression = V; 
     ExpressionR -> Pointer = (Usize) 0;
     return ExpressionR;
 }
 
-__AliceString* ConversionToString__FunctionCallOperator(AcessCallOperator* InQ)
+AliceString* ConversionToString__FunctionCallOperator(AcessCallOperator* InQ)
 {
-    __AliceString* Result = __AlStringFrom("");
-    __AppendAlString(Result, "AcessObject( ");
+    AliceString* Result = AlStringFrom("");
+    AppendAlString(Result, "AcessObject( ");
     Expression* Expr = InQ -> Callee;
-    __AppendAlString(Result, ConversionToString__Expression(Expr) -> Chars);
-    __AliceVector* Args = InQ -> Arguments;
+    AppendAlString(Result, ConversionToString__Expression(Expr) -> Chars);
+    AliceVector* Args = InQ -> Arguments;
     
-    __AliceString* __Result = __AlStringFrom(", [ ");
-    __ForIn(Args, __I, 0)
+    //
+    ForIn(Args, I, 0)
     {
-        Expression* __Element = *((Expression**)__GetAlVector(Args, __I));
-        __AliceString* __ElementString = ConversionToString__Expression(Expr);
-        __AppendAlString(__Result, __ElementString -> Chars);
-        if ((__I + 1 <  Args -> VSize)) __AppendAlString(__Result, " , ");
+        Expression* Element = *((Expression**)GetAlVector(Args, I));
+        AliceString* ElementString = ConversionToString__Expression(Expr);
+        AppendAlString(Result, ElementString -> Chars);
+        if ((I + 1 <  Args -> VSize)) AppendAlString(Result, " , ");
     }
-    __AppendAlString(__Result, " ]");
-    __AppendAlString(Result, __Result -> Chars);
+    AppendAlString(Result, " ]");
+    AppendAlString(Result, Result -> Chars);
 
-    __AppendAlString(Result, " )");
+    AppendAlString(Result, " )");
     return Result;
 }
 
-__AliceString* ConversionToString__BinaryOperator(BinaryOperator* InQ)
+AliceString* ConversionToString__BinaryOperator(BinaryOperator* InQ)
 {
     Expression* LeftExpr = InQ -> Left;
     Expression* RightExpr = InQ -> Right;
 
-    __AliceString* S = __AlStringFrom("Binary( ");
-    __AppendAlString(S, ConversionToString__AliceToken(InQ -> Operator) -> Chars);
-    __AppendAlString(S, " , ");
-    __AliceString* LSE = ConversionToString__Expression(LeftExpr);
-    __AliceString* RSE = ConversionToString__Expression(RightExpr);
-    __AppendAlString(S, LSE -> Chars);
-    __AppendAlString(S, " , ");
-    __AppendAlString(S, RSE -> Chars);
-    __AppendAlString(S, " )");
+    AliceString* S = AlStringFrom("Binary( ");
+    AppendAlString(S, ConversionToString__AliceToken(InQ -> Operator) -> Chars);
+    AppendAlString(S, " , ");
+    AliceString* LSE = ConversionToString__Expression(LeftExpr);
+    AliceString* RSE = ConversionToString__Expression(RightExpr);
+    AppendAlString(S, LSE -> Chars);
+    AppendAlString(S, " , ");
+    AppendAlString(S, RSE -> Chars);
+    AppendAlString(S, " )");
     return S;
 }
 
-__AliceString* ConversionToString__UnaryOperator(UnaryOperator* InQ)
+AliceString* ConversionToString__UnaryOperator(UnaryOperator* InQ)
 {
     Expression* Expr = InQ -> Operand;
-    __AliceString* S = __AlStringFrom("Unary( ");
-    __AppendAlString(S, ConversionToString__AliceToken(InQ -> Operator) -> Chars);
-    __AppendAlString(S, " , ");
-    __AliceString* SE = ConversionToString__Expression(Expr);
-    __AppendAlString(S, SE -> Chars);
-    __AppendAlString(S, " )");
+    AliceString* S = AlStringFrom("Unary( ");
+    AppendAlString(S, ConversionToString__AliceToken(InQ -> Operator) -> Chars);
+    AppendAlString(S, " , ");
+    AliceString* SE = ConversionToString__Expression(Expr);
+    AppendAlString(S, SE -> Chars);
+    AppendAlString(S, " )");
     return S;
 }
 
-__AliceString* ConversionToString__Expression(Expression* InQ)
+AliceString* ConversionToString__Expression(Expression* InQ)
 {
     switch (InQ -> Type)
     {
@@ -122,7 +122,7 @@ __AliceString* ConversionToString__Expression(Expression* InQ)
             return ConversionToString__FunctionCallOperator(AcessOp);
         }
         default:
-            return __AlStringFrom("Null");
+            return AlStringFrom("Null");
     }
 }
 
@@ -133,7 +133,7 @@ void NextExpressionReader(ExpressionReader* Reader)
 
 AliceToken* CurrentExpressionReader(ExpressionReader* Reader)
 {
-    return (AliceToken*)__GetAlVector(Reader -> ConstExpression, Reader -> Pointer);
+    return (AliceToken*)GetAlVector(Reader -> ConstExpression, Reader -> Pointer);
 }
 
 AliceToken* ConsumeExpressionReader(ExpressionReader* Reader)
@@ -150,7 +150,7 @@ AliceToken* PeekExpressionReader(ExpressionReader* Reader, int Offset)
     {
         return NULL;
     }
-    return (AliceToken*)__GetAlVector(Reader -> ConstExpression, Index);
+    return (AliceToken*)GetAlVector(Reader -> ConstExpression, Index);
 }
 
 #define BindingOperator(T, P) case T: return BASE_EXPRESSION_VALUE * P;
@@ -224,7 +224,7 @@ Bool AcessCloser(const AliceTokenType Opener)
 
 Expression* CallDenotation(ExpressionReader* Reader, Expression* Callee)
 {
-    __AliceVector* Arguments = __NewAlVector(sizeof(Expression*));
+    AliceVector* Arguments = NewAlVector(sizeof(Expression*));
     AliceToken* Next = PeekExpressionReader(Reader, 0);
     AliceToken* Opener = PeekExpressionReader(Reader, -1);
     AliceTokenType Closer = AcessCloser(Opener -> Type);
@@ -233,7 +233,7 @@ Expression* CallDenotation(ExpressionReader* Reader, Expression* Callee)
         while (True)
         {
             Expression* Argument = ParseExpression(Reader, 0);
-            __PushAlVector(Arguments, &Argument);
+            PushAlVector(Arguments, &Argument);
             Next = PeekExpressionReader(Reader, 0);
             if (Next != NULL && Next -> Type == ALICETK_COMMA)
             {

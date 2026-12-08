@@ -1,96 +1,96 @@
 #include "Headers/AliceMemoryManagement.h"
 
-__AliceAllocationArena* __MainArena = NULL;
-__AliceAllocationArenaMark __MainMarkStack[__ALICE_MAIN_MARK_STACK_SIZE];
-Usize __MainMarkStackPointer = 0;
+AliceAllocationArena* MainArena = NULL;
+AliceAllocationArenaMark MainMarkStack[ALICE_MAIN_MARK_STACK_SIZE];
+Usize MainMarkStackPointer = 0;
 
-#define __MainAreaStandardSize (1024 << 6)
+#define MainAreaStandardSize (1024 << 6)
 
-__AliceAllocationArena* __NewAllocationArena(Usize Size)
+AliceAllocationArena* NewAllocationArena(Usize Size)
 {
-    __AliceAllocationArena* __Arena = malloc(sizeof(__AliceAllocationArena));
-    __Arena -> DefaultChunk = Size;
-    __Arena -> HeadChunk = NULL;
-    return __Arena;
+    AliceAllocationArena* Arena = malloc(sizeof(AliceAllocationArena));
+    Arena -> DefaultChunk = Size;
+    Arena -> HeadChunk = NULL;
+    return Arena;
 }
 
-__AliceAllocationArenaMark __NewAlAllocationMark(__AliceAllocationArena* __Arena)
+AliceAllocationArenaMark NewAlAllocationMark(AliceAllocationArena* Arena)
 {
-    __AliceAllocationChunk* __Head = __Arena -> HeadChunk;
-    __AliceAllocationArenaMark __Mark = {__Head, __Head ? __Head -> Size : 0};
-    return __Mark;
+    AliceAllocationChunk* Head = Arena -> HeadChunk;
+    AliceAllocationArenaMark Mark = {Head, Head ? Head -> Size : 0};
+    return Mark;
 }
 
-__AliceAllocationChunk* __NewAlAllocationChunk()
+AliceAllocationChunk* NewAlAllocationChunk()
 {
 
 }
 
-__VoidPointer __AllocateAlArena(__AliceAllocationArena* __Arena, Usize __ObjectSize)
+VoidPointer AllocateAlArena(AliceAllocationArena* Arena, Usize ObjectSize)
 {
-    __ObjectSize = __ArenaAlignment(__ObjectSize);
-    __AliceAllocationChunk* __Head = __Arena -> HeadChunk;
-    if (__Head == NULL || __Head -> Size + __ObjectSize > __Head -> Capacity)
+    ObjectSize = ArenaAlignment(ObjectSize);
+    AliceAllocationChunk* Head = Arena -> HeadChunk;
+    if (Head == NULL || Head -> Size + ObjectSize > Head -> Capacity)
     {
-        Usize __Capacity = __ObjectSize > __Arena -> DefaultChunk ? __ObjectSize : __Arena -> DefaultChunk;
-        __AliceAllocationChunk* __NewHead = malloc(sizeof(__AliceAllocationChunk) + __Capacity);
-        if (__NewHead == NULL) return NULL;
-        __NewHead -> Next = __Head;
-        __NewHead -> Size = 0;
-        __NewHead -> Capacity = __Capacity;
-        __Arena -> HeadChunk = __NewHead;
-        __Head = __NewHead;
+        Usize Capacity = ObjectSize > Arena -> DefaultChunk ? ObjectSize : Arena -> DefaultChunk;
+        AliceAllocationChunk* NewHead = malloc(sizeof(AliceAllocationChunk) + Capacity);
+        if (NewHead == NULL) return NULL;
+        NewHead -> Next = Head;
+        NewHead -> Size = 0;
+        NewHead -> Capacity = Capacity;
+        Arena -> HeadChunk = NewHead;
+        Head = NewHead;
     }
-    __VoidPointer __Pointer = __Head -> Data + __Head -> Size;
-    memset(__Pointer, 0, __ObjectSize);
-    __Head -> Size += __ObjectSize;
-    return __Pointer;
+    VoidPointer Pointer = Head -> Data + Head -> Size;
+    memset(Pointer, 0, ObjectSize);
+    Head -> Size += ObjectSize;
+    return Pointer;
 }
 
-__Void __DeallocateAlArena(__AliceAllocationArena* __Arena)
+Void DeallocateAlArena(AliceAllocationArena* Arena)
 {
-    __AliceAllocationArenaMark __HerculesMark = {NULL, 0};
-    __DeallocateAlArenaFromMark(__Arena, __HerculesMark);
+    AliceAllocationArenaMark HerculesMark = {NULL, 0};
+    DeallocateAlArenaFromMark(Arena, HerculesMark);
 }
 
-__Void __DeallocateAlArenaFromMark(__AliceAllocationArena* __Arena, __AliceAllocationArenaMark __Mark)
+Void DeallocateAlArenaFromMark(AliceAllocationArena* Arena, AliceAllocationArenaMark Mark)
 {
-    while (__Arena -> HeadChunk != __Mark.Chunk)
+    while (Arena -> HeadChunk != Mark.Chunk)
     {
-        __AliceAllocationChunk* __HydraHead = __Arena -> HeadChunk;
-        __Arena -> HeadChunk = __HydraHead -> Next;
-        free(__HydraHead);
+        AliceAllocationChunk* HydraHead = Arena -> HeadChunk;
+        Arena -> HeadChunk = HydraHead -> Next;
+        free(HydraHead);
     }
-    if (__Arena -> HeadChunk) __Arena -> HeadChunk -> Size = __Mark.Size;
+    if (Arena -> HeadChunk) Arena -> HeadChunk -> Size = Mark.Size;
 }
 
-__Void __MassDeallocateAlArena(__AliceAllocationArena* __Arena)
+Void MassDeallocateAlArena(AliceAllocationArena* Arena)
 {
 
 }
 
-__VoidPointer __AlAllocate(Usize __ObjectSize)
+VoidPointer AlAllocate(Usize ObjectSize)
 {
-    if (__MainArena == NULL) __MainArena = __NewAllocationArena(__MainAreaStandardSize);
-    __VoidPointer __Pointer = __AllocateAlArena(__MainArena, __ObjectSize);
-    return __Pointer;
+    if (MainArena == NULL) MainArena = NewAllocationArena(MainAreaStandardSize);
+    VoidPointer Pointer = AllocateAlArena(MainArena, ObjectSize);
+    return Pointer;
 }
 
-__VoidPointer __AlReallocate(__VoidPointer __Object, Usize __OldObjectSize, Usize __ObjectSize)
+VoidPointer AlReallocate(VoidPointer Object, Usize OldObjectSize, Usize ObjectSize)
 {
-    if (__MainArena == NULL) __MainArena = __NewAllocationArena(__MainAreaStandardSize);
-    __VoidPointer __NewPointer = __AllocateAlArena(__MainArena, __ObjectSize);
-    if (__NewPointer != NULL && __Object != NULL) memcpy(__NewPointer, __Object, __OldObjectSize < __ObjectSize ? __OldObjectSize : __ObjectSize);
-    return __NewPointer;
+    if (MainArena == NULL) MainArena = NewAllocationArena(MainAreaStandardSize);
+    VoidPointer NewPointer = AllocateAlArena(MainArena, ObjectSize);
+    if (NewPointer != NULL && Object != NULL) memcpy(NewPointer, Object, OldObjectSize < ObjectSize ? OldObjectSize : ObjectSize);
+    return NewPointer;
 }
 
 
-__Void __AlDeallocate(__VoidPointer __Object)
+Void AlDeallocate(VoidPointer Object)
 {
 
 }
 
-__Void __AlFreeAll()
+Void AlFreeAll()
 {
-    __DeallocateAlArena(__MainArena);
+    DeallocateAlArena(MainArena);
 }

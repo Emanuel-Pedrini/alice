@@ -6,13 +6,13 @@
 #include "Headers/Parser.h"
 #include "Headers/ForwardInclude.h"
 
-#define __NoSymbol ((Usize)-1)
-#define __StandardFloatType &Globalf64
-#define __StandardIntegerType &Globali32
+#define NoSymbol ((Usize)-1)
+#define StandardFloatType &Globalf64
+#define StandardIntegerType &Globali32
 
 struct Struct__ScopeObject
 {
-    __AliceType* Type;
+    AliceType* Type;
     LocalSymbol* Symbol;
 };
 
@@ -30,24 +30,24 @@ struct Struct__SemanticAnalysisResult
 
 struct Struct__SemanticAnalyserState
 {
-    __AliceStack* ScopeStack;
+    AliceStack* ScopeStack;
     ParserNode* AST;
     ParserNode* Context;
-    __AliceStack* ReturnStack;
+    AliceStack* ReturnStack;
 };
 
 SemanticAnalyserState* NewSemanticAnalyserState(ParserNode* AST);
-LocalSymbol* NewLocalSymbol(__AliceString* Name, __AliceType* Type);
+LocalSymbol* NewLocalSymbol(AliceString* Name, AliceType* Type);
 SemanticAnalysisResult* AnalyseSemanticAnalyserState(SemanticAnalyserState* AliceState);
-ScopeObject* NewScopeObject(__AliceType* Type, LocalSymbol* Symbol);
+ScopeObject* NewScopeObject(AliceType* Type, LocalSymbol* Symbol);
 
 SemanticAnalysisResult* CollectGlobalTypesSemanticAnalyserState(SemanticAnalyserState* AliceState, BodyDeclaration* N);
 SemanticAnalysisResult* CollectGlobalFunctionsSemanticAnalyserState(SemanticAnalyserState* AliceState, BodyDeclaration* N);
 
-ScopeContext* LookupSemanticAnalyserState(SemanticAnalyserState* AliceState, __AliceString* ScopeObjectName);
-static __Void AnalyseNode(SemanticAnalyserState* AliceState, ParserNode* N);
-static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Expression* N);
+ScopeContext* LookupSemanticAnalyserState(SemanticAnalyserState* AliceState, AliceString* ScopeObjectName);
+static Void AnalyseNode(SemanticAnalyserState* AliceState, ParserNode* N);
+static AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Expression* N);
 Bool GetSemanticAnalysisWasSucessfull(SemanticAnalysisResultRef Result);
 SemanticAnalysisResultRef NewSemanticAnalysisResult(SemanticAnalyserState* AliceState);
-static __Void AnalyseMember(SemanticAnalyserState* AliceState, MemberDeclaration* N);
+static Void AnalyseMember(SemanticAnalyserState* AliceState, MemberDeclaration* N);
 #endif

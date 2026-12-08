@@ -4,10 +4,10 @@
 
 SemanticAnalyserState* NewSemanticAnalyserState(ParserNode* AST)
 {
-    SemanticAnalyserState* AnalyserS = __AlAllocate(sizeof(SemanticAnalyserState));
-    AnalyserS -> ScopeStack = __NewAlStack(sizeof(__AliceDictionary*));
+    SemanticAnalyserState* AnalyserS = AlAllocate(sizeof(SemanticAnalyserState));
+    AnalyserS -> ScopeStack = NewAlStack(sizeof(AliceDictionary*));
     AnalyserS -> AST = AST;
-    AnalyserS -> ReturnStack = __NewAlStack(sizeof(__AliceType*));
+    AnalyserS -> ReturnStack = NewAlStack(sizeof(AliceType*));
     AnalyserS -> Context = NULL;
     return AnalyserS;
 }
@@ -20,104 +20,104 @@ SemanticAnalysisResult* CollectGlobalFunctionsSemanticAnalyserState(SemanticAnal
 {
     for (Usize Interator = 0; Interator < N -> BodyStatements -> VSize; Interator++)
     {
-        ParserNode* Limb = ((ParserNode*)__GetAlVector(N -> BodyStatements, Interator));
+        ParserNode* Limb = ((ParserNode*)GetAlVector(N -> BodyStatements, Interator));
         if (Limb -> Type == AsFunctionHead) 
         {
             FunctionHeadDeclaration Declr = Limb -> Declaration.FieldFunctionHead;
-            __AliceString* Name = Declr.Name;
-            __AliceType* Type = Declr.ReturnType;
-            __AliceDictionary* D = (*(__AliceDictionary**)__GetAlVector(AliceState -> ScopeStack -> Elements, 0));
-            __NewElementAlDictionary(D, Name, NewScopeObject(Type, NULL));
+            AliceString* Name = Declr.Name;
+            AliceType* Type = Declr.ReturnType;
+            AliceDictionary* D = (*(AliceDictionary**)GetAlVector(AliceState -> ScopeStack -> Elements, 0));
+            NewElementAlDictionary(D, Name, NewScopeObject(Type, NULL));
         }
         else if (Limb -> Type == AsFunctionImpl) 
         {
             FunctionHeadDeclaration* Declr = Limb->Declaration.FieldFunctionImpl.Head;
-            __AliceString* Name = Declr -> Name;
-            __AliceType* Type = Declr -> ReturnType;
-            __AliceDictionary* D = (*(__AliceDictionary**)__GetAlVector(AliceState -> ScopeStack -> Elements, 0));
-            __NewElementAlDictionary(D, Name, NewScopeObject(Type, NULL));
+            AliceString* Name = Declr -> Name;
+            AliceType* Type = Declr -> ReturnType;
+            AliceDictionary* D = (*(AliceDictionary**)GetAlVector(AliceState -> ScopeStack -> Elements, 0));
+            NewElementAlDictionary(D, Name, NewScopeObject(Type, NULL));
         }
     }
 }
 
 ScopeContext* NewScopeContext(Bool Exists, ScopeObject* Object)
 {
-    ScopeContext* TemporaryBuffer = __AlAllocate(sizeof(ScopeContext));
+    ScopeContext* TemporaryBuffer = AlAllocate(sizeof(ScopeContext));
     TemporaryBuffer -> Exists = Exists;
     TemporaryBuffer -> Object = Object;
     return TemporaryBuffer;
 }
 
-ScopeObject* NewScopeObject(__AliceType* Type, LocalSymbol* Symbol)
+ScopeObject* NewScopeObject(AliceType* Type, LocalSymbol* Symbol)
 {
-    ScopeObject* TemporaryBuffer = __AlAllocate(sizeof(ScopeObject));
+    ScopeObject* TemporaryBuffer = AlAllocate(sizeof(ScopeObject));
     TemporaryBuffer -> Type = Type;
     TemporaryBuffer -> Symbol = Symbol;
     return TemporaryBuffer;
 }
 
-static __Void RaiseErrorSemanticAnalyserState(SemanticAnalyserState* AliceState)
+static Void RaiseErrorSemanticAnalyserState(SemanticAnalyserState* AliceState)
 {
 
 }
 
-ScopeContext* LookupSemanticAnalyserState(SemanticAnalyserState* AliceState, __AliceString* ScopeObjectName)
+ScopeContext* LookupSemanticAnalyserState(SemanticAnalyserState* AliceState, AliceString* ScopeObjectName)
 {
     Usize Interator = AliceState -> ScopeStack -> Elements -> VSize;
     while (Interator > 0) 
     {
-        __AliceDictionary* D = (*(__AliceDictionary**)__DeepLookAlStack(AliceState -> ScopeStack, Interator));
-        if (__AlDictionaryContains(D, ScopeObjectName)) return NewScopeContext(True, __GetAlDictionary(D, ScopeObjectName));
+        AliceDictionary* D = (*(AliceDictionary**)DeepLookAlStack(AliceState -> ScopeStack, Interator));
+        if (AlDictionaryContains(D, ScopeObjectName)) return NewScopeContext(True, GetAlDictionary(D, ScopeObjectName));
         Interator--;
     }
     return NewScopeContext(False, NULL);
 }
 
-__Void SearchAllSemanticAnalyserState(SemanticAnalyserState* AliceState)
+Void SearchAllSemanticAnalyserState(SemanticAnalyserState* AliceState)
 {
 
 }
 
-__Void StackScopeDictionary(SemanticAnalyserState* AliceState)
+Void StackScopeDictionary(SemanticAnalyserState* AliceState)
 {
-    __AliceDictionary* NewScope = __NewAlDictionary(sizeof(ScopeObject));
-    __PushAlStack(AliceState -> ScopeStack, &NewScope);
+    AliceDictionary* NewScope = NewAlDictionary(sizeof(ScopeObject));
+    PushAlStack(AliceState -> ScopeStack, &NewScope);
 }
 
-__Void UnstackScopeDictionary(SemanticAnalyserState* AliceState)
+Void UnstackScopeDictionary(SemanticAnalyserState* AliceState)
 {
-    __PopAlStack(AliceState -> ScopeStack);
+    PopAlStack(AliceState -> ScopeStack);
 }
 
-__Void StackScopeObject(SemanticAnalyserState* AliceState, __AliceString* Name, ScopeObject* Object)
+Void StackScopeObject(SemanticAnalyserState* AliceState, AliceString* Name, ScopeObject* Object)
 {
-    __AliceDictionary* D = (*(__AliceDictionary**)__LookAlStack(AliceState -> ScopeStack));
-    __NewElementAlDictionary(D, Name, Object);
+    AliceDictionary* D = (*(AliceDictionary**)LookAlStack(AliceState -> ScopeStack));
+    NewElementAlDictionary(D, Name, Object);
 }
 
 
-__Void StackReturnType(SemanticAnalyserState* AliceState, __AliceType* Type)
+Void StackReturnType(SemanticAnalyserState* AliceState, AliceType* Type)
 {
-    __PushAlStack(AliceState -> ReturnStack, &Type);
+    PushAlStack(AliceState -> ReturnStack, &Type);
 }
 
-__Void UnstackReturnType(SemanticAnalyserState* AliceState)
+Void UnstackReturnType(SemanticAnalyserState* AliceState)
 {
-    __PopAlStack(AliceState -> ReturnStack);
+    PopAlStack(AliceState -> ReturnStack);
 }
 
-LocalSymbol* NewLocalSymbol(__AliceString* Name, __AliceType* Type)
+LocalSymbol* NewLocalSymbol(AliceString* Name, AliceType* Type)
 {
-    LocalSymbol* Symbol = __AlAllocate(sizeof(LocalSymbol));
+    LocalSymbol* Symbol = AlAllocate(sizeof(LocalSymbol));
     Symbol -> Name = Name;
     Symbol -> Type = Type;
-    Symbol -> Slot = __NoSymbol;
+    Symbol -> Slot = NoSymbol;
     return Symbol;
 }
 
 SemanticAnalysisResultRef NewSemanticAnalysisResult(SemanticAnalyserState* AliceState)
 {
-    SemanticAnalysisResultRef SemaAnalysis = __AlAllocate(sizeof(SemanticAnalysisResult));
+    SemanticAnalysisResultRef SemaAnalysis = AlAllocate(sizeof(SemanticAnalysisResult));
     SemaAnalysis -> Ok = True;
     return SemaAnalysis;
 }
@@ -131,35 +131,35 @@ SemanticAnalysisResultRef AnalyseSemanticAnalyserState(SemanticAnalyserState* Al
     return NewSemanticAnalysisResult(AliceState);
 }
 
-static __Void AnalyseStatements(SemanticAnalyserState* AliceState, BodyDeclaration* N)
+static Void AnalyseStatements(SemanticAnalyserState* AliceState, BodyDeclaration* N)
 {
     for (Usize Interator = 0; Interator < N -> BodyStatements -> VSize; Interator++)
     {
-        ParserNode* Limb = ((ParserNode*)__GetAlVector(N -> BodyStatements, Interator));
+        ParserNode* Limb = ((ParserNode*)GetAlVector(N -> BodyStatements, Interator));
         AnalyseNode(AliceState, Limb);
     }
 }
-static __Void AnalyseBody(SemanticAnalyserState* AliceState, BodyDeclaration* N)
+static Void AnalyseBody(SemanticAnalyserState* AliceState, BodyDeclaration* N)
 {
     StackScopeDictionary(AliceState);
     AnalyseStatements(AliceState, N);
     UnstackScopeDictionary(AliceState);
 }
 
-static __Void AnalyseFunction(SemanticAnalyserState* AliceState, FunctionImplDeclaration* N)
+static Void AnalyseFunction(SemanticAnalyserState* AliceState, FunctionImplDeclaration* N)
 {
     BodyDeclaration* Body = N -> Body;
-    __AliceVector* Args = N -> Head -> Arguments -> Members;
-    __AliceVector* Flags = N -> Head -> Flags;
-    __AliceString* Name = N -> Head -> Name;
-    __AliceType* Type = N -> Head -> ReturnType;
+    AliceVector* Args = N -> Head -> Arguments -> Members;
+    AliceVector* Flags = N -> Head -> Flags;
+    AliceString* Name = N -> Head -> Name;
+    AliceType* Type = N -> Head -> ReturnType;
 
     StackScopeDictionary(AliceState);
     StackReturnType(AliceState, Type);
 
     for (Usize Interator = 0; Interator < Args -> VSize; Interator++)
     {
-        MemberDeclaration* Member = ((MemberDeclaration*)__GetAlVector(Args, Interator));
+        MemberDeclaration* Member = ((MemberDeclaration*)GetAlVector(Args, Interator));
         AnalyseMember(AliceState, Member);
     }
 
@@ -168,17 +168,17 @@ static __Void AnalyseFunction(SemanticAnalyserState* AliceState, FunctionImplDec
     UnstackScopeDictionary(AliceState);
 }
 
-static __Void AnalyseReturn(SemanticAnalyserState* AliceState, ReturnDeclaration* N)
+static Void AnalyseReturn(SemanticAnalyserState* AliceState, ReturnDeclaration* N)
 {
-    __AliceType* ExpectedType = (*(__AliceType**)__LookAlStack(AliceState -> ReturnStack));
+    AliceType* ExpectedType = (*(AliceType**)LookAlStack(AliceState -> ReturnStack));
     if (N -> Value == NULL)
     {
         if (ExpectedType != NULL) RaiseErrorSemanticAnalyserState(AliceState);
         return;
     }
-    __AliceType* ExprType = AnalyseExpression(AliceState, N -> Value);
+    AliceType* ExprType = AnalyseExpression(AliceState, N -> Value);
     N -> Value -> ResolvedType = ExprType;
-    if (!(__CompareAliceType(ExprType, ExpectedType)))
+    if (!(CompareAliceType(ExprType, ExpectedType)))
     {
         RaiseErrorSemanticAnalyserState(AliceState);
         return;
@@ -186,7 +186,7 @@ static __Void AnalyseReturn(SemanticAnalyserState* AliceState, ReturnDeclaration
     return;
 }
 
-static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Expression* N)
+static AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Expression* N)
 {
     switch (N -> Type)
     {
@@ -195,16 +195,16 @@ static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Express
             switch (N -> Value.Literal->Type)
             {
                 case ALICETK_NUMBER:
-                    N -> ResolvedType = __StandardIntegerType;
+                    N -> ResolvedType = StandardIntegerType;
                     return N -> ResolvedType;
                 case ALICETK_DECIMAL:
                 {
-                    N -> ResolvedType = __StandardFloatType;
+                    N -> ResolvedType = StandardFloatType;
                     return N -> ResolvedType;
                 }
                 case ALICETK_IDENTIFIER:
                 {
-                    ScopeContext* Cont = LookupSemanticAnalyserState(AliceState, __AlStringFrom(N -> Value.Literal -> Literal));
+                    ScopeContext* Cont = LookupSemanticAnalyserState(AliceState, AlStringFrom(N -> Value.Literal -> Literal));
                     if (Cont -> Exists)
                     {
                         N -> Symbol = Cont -> Object -> Symbol;
@@ -225,7 +225,7 @@ static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Express
         case UNARY:
         {
             AliceTokenType OprType = N -> Value.Unary -> Operator -> Type;
-            Bool BooleanOperand = __IsBooleanOperator(OprType);
+            Bool BooleanOperand = IsBooleanOperator(OprType);
             switch (OprType)
             {
                 case ALICETK_MINUS:
@@ -239,19 +239,19 @@ static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Express
                 default:
                     break;
             }
-            __AliceType* UnaryOpr = AnalyseExpression(AliceState, N -> Value.Unary -> Operand);
+            AliceType* UnaryOpr = AnalyseExpression(AliceState, N -> Value.Unary -> Operand);
             if (BooleanOperand) UnaryOpr = &GlobalBoolean;
             N -> ResolvedType = UnaryOpr;
             return UnaryOpr;
         }
         case BINARY:
         {
-            Bool BooleanOperand = __IsBooleanOperator(N -> Value.Binary -> Operator -> Type);
-            __AliceType* LeftType = AnalyseExpression(AliceState, N -> Value.Binary -> Left);
-            __AliceType* RightType = AnalyseExpression(AliceState, N -> Value.Binary -> Right);
-            __AliceType* InferedType = LeftType;
+            Bool BooleanOperand = IsBooleanOperator(N -> Value.Binary -> Operator -> Type);
+            AliceType* LeftType = AnalyseExpression(AliceState, N -> Value.Binary -> Left);
+            AliceType* RightType = AnalyseExpression(AliceState, N -> Value.Binary -> Right);
+            AliceType* InferedType = LeftType;
             if (BooleanOperand) InferedType = &GlobalBoolean;
-            else if (!__CompareAliceType(LeftType, RightType)) RaiseErrorSemanticAnalyserState(AliceState);
+            else if (!CompareAliceType(LeftType, RightType)) RaiseErrorSemanticAnalyserState(AliceState);
             N -> ResolvedType = InferedType;
             return InferedType;
         }
@@ -261,26 +261,26 @@ static __AliceType* AnalyseExpression(SemanticAnalyserState* AliceState, Express
     }
 }
 
-static __Void AnalyseVariableAssign(SemanticAnalyserState* AliceState, VariableAssignDeclaration* N)
+static Void AnalyseVariableAssign(SemanticAnalyserState* AliceState, VariableAssignDeclaration* N)
 {
     MemberDeclaration* Member = N -> Member;
     if (N -> Value != NULL)
     { 
-        __AliceType* Type = AnalyseExpression(AliceState, N -> Value);
-        if (N -> Member -> Symbol == NULL) NewLocalSymbol(__AlStringFrom(Type -> Literal), Type);
+        AliceType* Type = AnalyseExpression(AliceState, N -> Value);
+        if (N -> Member -> Symbol == NULL) NewLocalSymbol(AlStringFrom(Type -> Literal), Type);
     }
     AnalyseMember(AliceState, N -> Member);
     return;
 }
 
-static __Void AnalyseMember(SemanticAnalyserState* AliceState, MemberDeclaration* N)
+static Void AnalyseMember(SemanticAnalyserState* AliceState, MemberDeclaration* N)
 {
     LocalSymbol* Sym = NewLocalSymbol(N -> Name, N -> Type);
     N -> Symbol = Sym;
     StackScopeObject(AliceState, N -> Name, NewScopeObject(N -> Type, Sym));
 }
 
-static __Void AnalyseNode(SemanticAnalyserState* AliceState, ParserNode* N)
+static Void AnalyseNode(SemanticAnalyserState* AliceState, ParserNode* N)
 {
     switch (N -> Type)
     {

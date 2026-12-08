@@ -8,7 +8,7 @@
 
 AliceCompilationAttributesReader* NewAliceCompilationReader()
 {
-    AliceCompilationAttributesReader* CAttributesReader = __AlAllocate(sizeof(AliceCompilationAttributesReader));
+    AliceCompilationAttributesReader* CAttributesReader = AlAllocate(sizeof(AliceCompilationAttributesReader));
     CAttributesReader -> Arguments = NULL;
     CAttributesReader -> ArgumentsCount = 0;
     CAttributesReader -> Pointer = 0;
@@ -19,11 +19,11 @@ AliceCompilationAttributesReader* NewAliceCompilationReader()
 
 AliceCompilationAttributes* NewAliceCompilationAttributes()
 {
-    AliceCompilationAttributes* CAttributes = __AlAllocate(sizeof(AliceCompilationAttributes));
-    CAttributes -> Paths = __NewAlVector(sizeof(__AliceString*));
-    CAttributes -> Specifications = __NewAlVector(sizeof(Placeholder));
-    CAttributes -> Flags = __NewAlVector(sizeof(CString));
-    CAttributes -> FlagValues = __NewAlDictionary(sizeof(__AliceString*));
+    AliceCompilationAttributes* CAttributes = AlAllocate(sizeof(AliceCompilationAttributes));
+    CAttributes -> Paths = NewAlVector(sizeof(AliceString*));
+    CAttributes -> Specifications = NewAlVector(sizeof(Placeholder));
+    CAttributes -> Flags = NewAlVector(sizeof(CString));
+    CAttributes -> FlagValues = NewAlDictionary(sizeof(AliceString*));
     CAttributes -> TargetArchive = NULL;
     return CAttributes;
 }
@@ -36,35 +36,35 @@ static char* CStringWithoutInitialSymbols(CString Source)
     return Substring(Source, Length, Size);
 }
 
-__Void ReadCompilationTargetPathCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument)
+Void ReadCompilationTargetPathCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument)
 {
-    AttributesReader -> Attributes -> TargetArchive = __AlStringFrom(CStringWithoutInitialSymbols(Argument));
+    AttributesReader -> Attributes -> TargetArchive = AlStringFrom(CStringWithoutInitialSymbols(Argument));
 }
 
-__Void ReadCompilationFlagCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument)
+Void ReadCompilationFlagCReader(AliceCompilationAttributesReader* AttributesReader, CString Argument)
 {
     char* FlagTotal = CStringWithoutInitialSymbols(Argument);
     int Size = strlen(FlagTotal);
     int i = 0;
     for (; FlagTotal[i] != '=' && FlagTotal[i] != '\0'; i++){}
     
-    __AliceString* FlagName = __AlStringFrom(Substring(FlagTotal, 0, i));
-    __AliceString* FlagValue = __AlStringFrom(FlagTotal[i] == '=' ? (FlagTotal + i + 1) : "");
+    AliceString* FlagName = AlStringFrom(Substring(FlagTotal, 0, i));
+    AliceString* FlagValue = AlStringFrom(FlagTotal[i] == '=' ? (FlagTotal + i + 1) : "");
 
-    if (__AlStringCompare(FlagName, __AlStringFrom("out"))) AttributesReader -> Attributes -> TargetArchive = FlagValue;
+    if (AlStringCompare(FlagName, AlStringFrom("out"))) AttributesReader -> Attributes -> TargetArchive = FlagValue;
 
-    __PushAlVector(AttributesReader -> Attributes -> Flags, FlagName);
-    __NewElementAlDictionary(AttributesReader -> Attributes -> FlagValues, FlagName, FlagValue);
+    PushAlVector(AttributesReader -> Attributes -> Flags, FlagName);
+    NewElementAlDictionary(AttributesReader -> Attributes -> FlagValues, FlagName, FlagValue);
 }
 
-__Void ReadAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument)
+Void ReadAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument)
 {
-    __AliceString* NewPath = __AlStringFrom(Argument);
-    __PushAlVector(AttributesReader -> Attributes -> Paths, NewPath);
+    AliceString* NewPath = AlStringFrom(Argument);
+    PushAlVector(AttributesReader -> Attributes -> Paths, NewPath);
 }
-__Void ReadMultipleAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument)
+Void ReadMultipleAliceSourceFile(AliceCompilationAttributesReader* AttributesReader, CString Argument)
 {
-    int SuffixSize = strlen(__AliceMultipleIncludeSuffix);
+    int SuffixSize = strlen(AliceMultipleIncludeSuffix);
     int ArgSize = strlen(Argument);
     int Offset = 1;
     char Last = Argument[ArgSize - (SuffixSize + 1)];
@@ -72,11 +72,11 @@ __Void ReadMultipleAliceSourceFile(AliceCompilationAttributesReader* AttributesR
     if (Last && IsSeparator)
     {
         char* OnlyPath = Substring(Argument, 0, ArgSize - (SuffixSize + Offset));
-        __AliceVector* Buffer = __NewAlVector(sizeof(__AliceString*));
+        AliceVector* Buffer = NewAlVector(sizeof(AliceString*));
         ListDirectory(OnlyPath, ".al", Buffer);
         for (int i = 0;i < Buffer -> VSize;i++)
         {
-            char* SourceFile = ((__AliceString*)__GetAlVector(Buffer, i)) -> Chars;
+            char* SourceFile = ((AliceString*)GetAlVector(Buffer, i)) -> Chars;
             ReadAliceSourceFile(AttributesReader, SourceFile);
         }
     }
@@ -91,15 +91,15 @@ AliceCompilationAttributes* ReadCompilationAttributes(AliceCompilationAttributes
         Interator++)
     {
         CString Argument = AttributesReader -> Arguments[Interator];
-        if (CStringStartsWith(Argument, __AliceCompilationFlagPrefix))
+        if (CStringStartsWith(Argument, AliceCompilationFlagPrefix))
         {
             ReadCompilationFlagCReader(AttributesReader, Argument);
         }
-        else if (CStringEndsWith(Argument, __AliceMultipleIncludeSuffix))
+        else if (CStringEndsWith(Argument, AliceMultipleIncludeSuffix))
         {
             ReadMultipleAliceSourceFile(AttributesReader, Argument);
         }
-        else if (CStringEndsWith(Argument, __AliceFileSuffix))
+        else if (CStringEndsWith(Argument, AliceFileSuffix))
         {
             ReadAliceSourceFile(AttributesReader, Argument);
         }
@@ -109,10 +109,10 @@ AliceCompilationAttributes* ReadCompilationAttributes(AliceCompilationAttributes
 
 Bool ReadCompilationPaths(AliceCompilationAttributesReader* AttributesReader)
 {
-    __AliceVector* CompilationPaths = AttributesReader -> Attributes -> Paths;
+    AliceVector* CompilationPaths = AttributesReader -> Attributes -> Paths;
     for (Usize Interator = 0; Interator < CompilationPaths -> VSize; Interator++)
     {
-        __AliceString* NewPath = (__AliceString*)(__GetAlVector(CompilationPaths, Interator));
+        AliceString* NewPath = (AliceString*)(GetAlVector(CompilationPaths, Interator));
         AliceCodeObject* NewCode = OpenAliceFile(NewPath -> Chars);
         if (NewCode == NULL) return False;
         IncludeManagementObject(AttributesReader -> ManagementObject, NewCode);

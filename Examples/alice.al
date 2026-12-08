@@ -1,2 +1,2 @@
-fn main(args : Dynamic<String>) -> i32:
+fn main() -> i32:
     return 9

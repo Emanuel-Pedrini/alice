@@ -6,7 +6,7 @@
 #include "Headers/AliceMemoryManagement.h"
 #include "Headers/ForwardInclude.h"
 
-#define __EntryBlockMacro "entry"
+#define EntryBlockMacro "entry"
 
 extern Usize AliceValueIDManager;
 extern Usize AliceInstructionIDManager;
@@ -30,7 +30,7 @@ typedef enum Enum__AliceIRValueKind
     IRValue_Type
 } ALiceIRValueKind;
 
-#define __OpCode(K) extern const AliceInstructionType ConstantPointerTo##K;
+#define OpCode(K) extern const AliceInstructionType ConstantPointerTo##K;
 typedef enum Enum__AliceInstructionOpcodeKind
 {
     AliceIROpcode_IAddition = -1,
@@ -43,30 +43,30 @@ typedef enum Enum__AliceInstructionOpcodeKind
     AliceIROpcode_UDivision = 3,
     AliceIROpcode_UMultiplication = 4,
 
-    AliceIROpcode_Store,
-    AliceIROpcode_Load,
+    AliceIROpcode_Store = 5,
+    AliceIROpcode_Load = 6,
     AliceIROpcode_Return = 256,
-    AliceIROpcode_ReturnNull,
-    AliceIROpcode_Go,
+    AliceIROpcode_ReturnNull = 512,
+    AliceIROpcode_Go = 1028,
     AliceIROpcode_ConditionalGo,
     AliceIROpcode_Unreachable
 } AliceInstructionOpcodeKind;
 
-__OpCode(AliceIROpcode_IAddition)
-__OpCode(AliceIROpcode_ISubtraction)
-__OpCode(AliceIROpcode_IDivision)
-__OpCode(AliceIROpcode_IMultiplication)
-__OpCode(AliceIROpcode_UAddition)
-__OpCode(AliceIROpcode_USubtraction)
-__OpCode(AliceIROpcode_UDivision)
-__OpCode(AliceIROpcode_UMultiplication)
-__OpCode(AliceIROpcode_Store)
-__OpCode(AliceIROpcode_Load)
-__OpCode(AliceIROpcode_Return)
-__OpCode(AliceIROpcode_ReturnNull)
-__OpCode(AliceIROpcode_Go)
-__OpCode(AliceIROpcode_ConditionalGo)
-__OpCode(AliceIROpcode_Unreachable)
+OpCode(AliceIROpcode_IAddition)
+OpCode(AliceIROpcode_ISubtraction)
+OpCode(AliceIROpcode_IDivision)
+OpCode(AliceIROpcode_IMultiplication)
+OpCode(AliceIROpcode_UAddition)
+OpCode(AliceIROpcode_USubtraction)
+OpCode(AliceIROpcode_UDivision)
+OpCode(AliceIROpcode_UMultiplication)
+OpCode(AliceIROpcode_Store)
+OpCode(AliceIROpcode_Load)
+OpCode(AliceIROpcode_Return)
+OpCode(AliceIROpcode_ReturnNull)
+OpCode(AliceIROpcode_Go)
+OpCode(AliceIROpcode_ConditionalGo)
+OpCode(AliceIROpcode_Unreachable)
 
 struct Struct__AliceIRValue
 {
@@ -76,7 +76,7 @@ struct Struct__AliceIRValue
     AliceNumericType NumType;
     Dsize IntegerValue;
     double FloatingValue;
-    __AliceType* Type;
+    AliceType* Type;
 };
 
 struct Struct__AliceInstructionType
@@ -95,33 +95,33 @@ struct Struct__AliceIRInstruction
 
 struct Struct__AliceIRModule
 {
-    __AliceString* Name;
-    __AliceVector* FunctionNames; // Vector<__AliceString*>*
-    __AliceDictionary* Functions; // Vector<AliceIRFunction*>*
+    AliceString* Name;
+    AliceVector* FunctionNames; // Vector<AliceString*>*
+    AliceDictionary* Functions; // Vector<AliceIRFunction*>*
 };
 
 struct Struct__AliceIRBlock
 {
-    __AliceString* Name;
-    __AliceStack* Instructions; // Vector<AliceIRInstruction*>*
+    AliceString* Name;
+    AliceStack* Instructions; // Vector<AliceIRInstruction*>*
 };
 
 struct Struct__AliceIRFunction
 {
-    __AliceString* Name;
-    __AliceVector* Slots; // Vector<AliceIRSlot*>*
+    AliceString* Name;
+    AliceVector* Slots; // Vector<AliceIRSlot*>*
     Usize ParamCount;
     Usize BlockCount;
     Usize TemporaryCount;
-    __AliceType* ReturnType;
-    __AliceVector* BlockNames;
-    __AliceDictionary* Blocks; // Vector<AliceIRBlock*>*
+    AliceType* ReturnType;
+    AliceVector* BlockNames;
+    AliceDictionary* Blocks; // Vector<AliceIRBlock*>*
 };
 
 struct Struct__AliceIRSlot
 {
-    __AliceString* Name;
-    __AliceType* Type;
+    AliceString* Name;
+    AliceType* Type;
 };
 
 struct Struct__AliceIRContext
@@ -142,31 +142,31 @@ AliceIRBlock* NewAlIRBlock(CString Name);
 AliceIRBlock* NewAlIRUniqueBlock(CString BaseName, AliceIRFunction* Function);
 AliceInstructionType* NewAlInstructionType(AliceInstructionOpcodeKind Kind);
 AliceIRInstruction* NewAlInstruction(const AliceInstructionType* Type, AliceIRValue* Primary, AliceIRValue* Secondary, AliceIRValue* Tertiary);
-AliceIRValue* NewAlIRValue(ALiceIRValueKind Kind, __AliceType* Type);
-AliceIRFunction* NewAlIRFunction(CString Name, __AliceType* ReturnType);
+AliceIRValue* NewAlIRValue(ALiceIRValueKind Kind, AliceType* Type);
+AliceIRFunction* NewAlIRFunction(CString Name, AliceType* ReturnType);
 AliceIRBuilder* NewAlIRBuilder();
 AliceIRContext* NewAlIRContext();
 AliceIRModule* NewAlIRModule(CString Name);
-AliceIRSlot* NewAlIRSlot(CString Name, __AliceType* Type);
+AliceIRSlot* NewAlIRSlot(CString Name, AliceType* Type);
 
-__Void NewAlIRBlockInstruction(AliceIRBlock* Block, AliceIRInstruction* Instruction);
-__Void NewAlIRFunctionBlock(AliceIRFunction* Function, AliceIRBlock* Block);
-__Void NewAlIRModuleFunction(AliceIRModule* Module, AliceIRFunction* Function);
+Void NewAlIRBlockInstruction(AliceIRBlock* Block, AliceIRInstruction* Instruction);
+Void NewAlIRFunctionBlock(AliceIRFunction* Function, AliceIRBlock* Block);
+Void NewAlIRModuleFunction(AliceIRModule* Module, AliceIRFunction* Function);
 
 AliceIRModule* BuildIRFromTypedASTIRBuilder(AliceIRBuilder* Builder, ParserNode* AST);
-__Void BuildFromParserNodeIRBuilder(AliceIRBuilder* Builder, ParserNode* AST);
-__Void BuildFromFunctionImplIRBuilder(AliceIRBuilder* Builder, FunctionImplDeclaration* N);
-__Void BuildFromReturnIRBuilder(AliceIRBuilder* Builder, ReturnDeclaration* N);
+Void BuildFromParserNodeIRBuilder(AliceIRBuilder* Builder, ParserNode* AST);
+Void BuildFromFunctionImplIRBuilder(AliceIRBuilder* Builder, FunctionImplDeclaration* N);
+Void BuildFromReturnIRBuilder(AliceIRBuilder* Builder, ReturnDeclaration* N);
 static AliceIRValue* BuildFromExpressionIRBuilder(AliceIRBuilder* Builder, Expression* N);
-__Void BuildFromVariableAssignIRBuilder(AliceIRBuilder* Builder, VariableAssignDeclaration* N);
-__Void BuildFromMemberIRBuilder(AliceIRBuilder* Builder, MemberDeclaration* N);
-__Void BuildFromParserNodeIRBuilder(AliceIRBuilder* Builder, ParserNode* N);
+Void BuildFromVariableAssignIRBuilder(AliceIRBuilder* Builder, VariableAssignDeclaration* N);
+Void BuildFromMemberIRBuilder(AliceIRBuilder* Builder, MemberDeclaration* N);
+Void BuildFromParserNodeIRBuilder(AliceIRBuilder* Builder, ParserNode* N);
 
 Usize NewSlotIRBuilder(AliceIRBuilder* Builder, MemberDeclaration* Member);
-__Void NewAlIRInstructionIRBuilder(AliceIRBuilder* Builder, AliceIRInstruction* Instruction);
-__Void NewAlIRBlockIRBuilder(AliceIRBuilder* Builder, AliceIRBlock* Block);
-__Void NewAlIRFunctionIRBuilder(AliceIRBuilder* Builder, AliceIRFunction* Function);
+Void NewAlIRInstructionIRBuilder(AliceIRBuilder* Builder, AliceIRInstruction* Instruction);
+Void NewAlIRBlockIRBuilder(AliceIRBuilder* Builder, AliceIRBlock* Block);
+Void NewAlIRFunctionIRBuilder(AliceIRBuilder* Builder, AliceIRFunction* Function);
 
-__Void ConversionToString__IRBuilder(AliceIRBuilder* Builder);
-static AliceIRValue* NewAlIRFunctionLoadIRBuilder(AliceIRBuilder* Builder, Usize Slot, __AliceType* Type);
+Void ConversionToString__IRBuilder(AliceIRBuilder* Builder);
+static AliceIRValue* NewAlIRFunctionLoadIRBuilder(AliceIRBuilder* Builder, Usize Slot, AliceType* Type);
 #endif

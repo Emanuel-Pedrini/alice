@@ -12,7 +12,7 @@ char* OpenFileNWindows(char* ArchivePath, Usize Capacity) {
 
     char* totalBuffer;
 
-    totalBuffer = (char*) __AlAllocate(capacity * sizeof(char));
+    totalBuffer = (char*) AlAllocate(capacity * sizeof(char));
     if (totalBuffer == NULL) {
         fclose(file);
         return NULL;
@@ -24,10 +24,10 @@ char* OpenFileNWindows(char* ArchivePath, Usize Capacity) {
         while (size + strlen(buffer) + 1 >= capacity) {
             Usize old_capacity = capacity;
             capacity = capacity * 2;
-            __QMark
-            char *TemporaryBuffer = (char*) __AlReallocate(totalBuffer, old_capacity * sizeof(char), capacity * sizeof(char));
+            QMark
+            char *TemporaryBuffer = (char*) AlReallocate(totalBuffer, old_capacity * sizeof(char), capacity * sizeof(char));
             if (TemporaryBuffer == NULL) {
-                __QUnmark
+                QUnmark
                 fclose(file);
                 return NULL;
             }
@@ -42,7 +42,7 @@ char* OpenFileNWindows(char* ArchivePath, Usize Capacity) {
 
 AliceCodeObject* OpenAliceFile(char* ArchivePath) 
 {
-    AliceCodeObject* NewCodeObject = __AlAllocate(sizeof(AliceCodeObject));
+    AliceCodeObject* NewCodeObject = AlAllocate(sizeof(AliceCodeObject));
     char* Code = OpenFileNWindows(ArchivePath, 1024);
     if (Code == NULL) {
         printf(">> ERROR : Could not find \'%s\'!\n", ArchivePath);
@@ -92,13 +92,13 @@ int PathRename(CString OriginalPath, CString NewPath)
 }
 
 #define WIN32_LEAN_AND_MEAN
-int ListDirectory(CString Folder, CString Filter, __AliceVector* Buffer)
+int ListDirectory(CString Folder, CString Filter, AliceVector* Buffer)
 {
     char Pattern[MAX_PATH];
     WIN32_FIND_DATAA Data;
 
     snprintf(Pattern, sizeof(Pattern), "%s\\*", Folder);
-    HANDLE Handle = FindFirstFile(Pattern, &Data);
+    HANDLE Handle = FindFirstFileA(Pattern, &Data);
     if (Handle == INVALID_HANDLE_VALUE) return 1;
     do 
     {
@@ -115,10 +115,10 @@ int ListDirectory(CString Folder, CString Filter, __AliceVector* Buffer)
         CString Dot = strchr(Data.cFileName, '.');
         if (!Dot || _strcmpi(Dot, Filter) != 0) continue; 
 
-        __AliceString* Path = __AlStringFrom(Folder);
-        __AppendAlString(Path, "\\");
-        __AppendAlString(Path, Data.cFileName);
-        __PushAlVector(Buffer, Path);
+        AliceString* Path = AlStringFrom(Folder);
+        AppendAlString(Path, "\\");
+        AppendAlString(Path, Data.cFileName);
+        PushAlVector(Buffer, Path);
     } while (FindNextFileA(Handle, &Data));
     FindClose(Handle);
     return 0;

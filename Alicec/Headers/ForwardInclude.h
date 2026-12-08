@@ -1,8 +1,8 @@
 #ifndef _FOWARD_INCLUDE_
 #define _FOWARD_INCLUDE_
 
-typedef void __Void;
-typedef void* __VoidPointer;
+typedef void Void;
+typedef void* VoidPointer;
 
 typedef unsigned short int Bool;
 typedef unsigned long long int Usize;
@@ -10,17 +10,17 @@ typedef long long int Dsize;
 typedef uint8_t Placeholder;
 typedef const char* CString;
 
-typedef struct Struct__AliceString  __AliceString;
-typedef struct Struct__AliceVector  __AliceVector;
-typedef struct Struct__AliceStack   __AliceStack;
-typedef struct Struct__AliceType    __AliceType;
+typedef struct Struct__AliceString  AliceString;
+typedef struct Struct__AliceVector  AliceVector;
+typedef struct Struct__AliceStack   AliceStack;
+typedef struct Struct__AliceType    AliceType;
 typedef struct Struct__Expression   Expression;
 
-typedef union Union__AliceTypeInformation __AliceTypeInformation;
-typedef struct Struct__AliceTypeComplexInformation __AliceTypeComplexInformation;
-typedef struct Struct__AliceTypeGenericInformation __AliceTypeGenericInformation;
-typedef struct Struct__AliceTypePointerInformation __AliceTypePointerInformation;
-typedef struct Struct__AliceTypeNumericInformation __AliceTypeNumericInformation;
+typedef union Union__AliceTypeInformation AliceTypeInformation;
+typedef struct Struct__AliceTypeComplexInformation AliceTypeComplexInformation;
+typedef struct Struct__AliceTypeGenericInformation AliceTypeGenericInformation;
+typedef struct Struct__AliceTypePointerInformation AliceTypePointerInformation;
+typedef struct Struct__AliceTypeNumericInformation AliceTypeNumericInformation;
 
 typedef struct Struct__SemanticAnalyserState SemanticAnalyserState;
 typedef struct Struct__SemanticAnalysisResult SemanticAnalysisResult;
@@ -37,20 +37,20 @@ typedef struct Struct__AliceCodeWritter AliceCodeWritter;
 typedef struct Struct__AliceCompilerResult AliceCompilerResult;
 
 // Some i'll say this is a level 999 witchery and i need to be killed but you can't stop me >:)
-#define __Declaration(Name) typedef struct Struct__##Name##Declaration Name##Declaration;
-__Declaration(FunctionHead)
-__Declaration(Body)
-__Declaration(FunctionImpl)
-__Declaration(VariableAssign)
-__Declaration(Member)
-__Declaration(Flag)
-__Declaration(MethodCall)
-__Declaration(FunctionCall)
-__Declaration(CallArguments)
-__Declaration(MemberGroup)
-__Declaration(FieldAcess)
-__Declaration(VariableReassign)
-__Declaration(Return)
+#define Declaration(Name) typedef struct Struct__##Name##Declaration Name##Declaration;
+Declaration(FunctionHead)
+Declaration(Body)
+Declaration(FunctionImpl)
+Declaration(VariableAssign)
+Declaration(Member)
+Declaration(Flag)
+Declaration(MethodCall)
+Declaration(FunctionCall)
+Declaration(CallArguments)
+Declaration(MemberGroup)
+Declaration(FieldAcess)
+Declaration(VariableReassign)
+Declaration(Return)
 typedef struct Struct__ParserState ParserState;
 typedef struct Struct__ParserNode ParserNode;
 typedef struct Struct__ParserStateContext ParserStateContext;
@@ -79,8 +79,8 @@ typedef SemanticAnalysisResult* SemanticAnalysisResultRef;
 
 struct Struct__LocalSymbol
 {
-    __AliceString* Name;
-    __AliceType* Type;
+    AliceString* Name;
+    AliceType* Type;
     Usize Slot;
 };
 
